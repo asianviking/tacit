@@ -3223,16 +3223,7 @@ function arrows(box, attr) {
 
 const side = (s) => `<span class="where" id="${s}-at"></span>`;
 const CP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-const markup = (o) => `${o.settings ? `<details class="sw-settings" hidden>
-    <summary aria-label="Swap settings"><span class="settings-icon" aria-hidden="true"></span></summary>
-    <div class="sw-options">
-      <strong>Swap settings</strong>
-      <div class="slip-help">Slippage tolerance
-        ${infoTip('slip', 'How slippage tolerance works', 'How far the price can move against you before the swap stops. Private pools can use a higher tolerance. Check the quote before confirming.')}
-      </div>
-      <div class="slip" id="slip" role="group" aria-label="Slippage tolerance"></div>
-    </div>
-  </details>` : ''}<p class="sr" id="sw-live" role="status" aria-live="polite"></p>
+const markup = (o) => `<p class="sr" id="sw-live" role="status" aria-live="polite"></p>
   ${o.lane === false ? '' : `<div class="mode" role="radiogroup" aria-label="Chain">
     <button type="button" role="radio" data-mode="wallet" aria-checked="true"><svg class="tk" aria-hidden="true"><use href="#c-eth"/></svg>Ethereum</button>
     <button type="button" role="radio" data-mode="bitcoin" aria-checked="false" aria-label="On Bitcoin" title="On Bitcoin"><svg class="tk" aria-hidden="true"><use href="#c-btc"/></svg></button>
@@ -3254,7 +3245,16 @@ const markup = (o) => `${o.settings ? `<details class="sw-settings" hidden>
   <div class="rows" id="rows" role="radiogroup" aria-label="Route" hidden></div>
   <dl class="rcpt" id="rcpt" hidden></dl>
   ${o.moves ? '<div class="hx-pts" id="hx-pts" hidden></div><div class="hx-have" id="hx-have" hidden></div>' : ''}
-  <div class="later" id="later" hidden></div>
+  ${o.settings ? '<div class="sw-controls">' : ''}<div class="later" id="later" hidden></div>${o.settings ? `<details class="sw-settings" hidden>
+    <summary aria-label="Swap settings"><span class="settings-icon" aria-hidden="true"></span></summary>
+    <div class="sw-options">
+      <strong>Swap settings</strong>
+      <div class="slip-help">Slippage tolerance
+        ${infoTip('slip', 'How slippage tolerance works', 'How far the price can move against you before the swap stops. Private pools can use a higher tolerance. Check the quote before confirming.')}
+      </div>
+      <div class="slip" id="slip" role="group" aria-label="Slippage tolerance"></div>
+    </div>
+  </details></div>` : ''}
   <div class="act">
     <div id="ackbox"></div>
     <button class="go" id="go" type="button" disabled>Enter an amount</button>

@@ -1,11 +1,11 @@
 (() => {
-  const m = document.querySelector('.sm');
-  if (!m) return;
-  const shut = () => { m.open = false; };
-  document.addEventListener('click', (e) => { if (m.open && !m.contains(e.target)) shut(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.open) { shut(); m.querySelector('summary').focus(); } });
-  m.addEventListener('focusout', (e) => { if (e.relatedTarget && !m.contains(e.relatedTarget)) shut(); });
-  m.addEventListener('click', (e) => { if (e.target.closest('.sm-p a')) shut(); });
+  for (const m of document.querySelectorAll('.sm, .sn-earn')) {
+    const shut = () => { m.open = false; };
+    document.addEventListener('click', (e) => { if (m.open && !m.contains(e.target)) shut(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.open) { shut(); m.querySelector('summary').focus(); } });
+    m.addEventListener('focusout', (e) => { if (e.relatedTarget && !m.contains(e.relatedTarget)) shut(); });
+    m.addEventListener('click', (e) => { if (e.target.closest('a')) shut(); });
+  }
 })();
 
 (() => {
@@ -215,8 +215,7 @@
       ["fast", "Fast bridge", "/fast/?in=tac", "TAC from Bitcoin in minutes, paid out by a provider for a fee; or be a provider."],
       ["notes", "Manage", "/tac/?v=notes&in=tac#bridge", "Your TAC notes on Bitcoin: merge, split, bridge them all; and everything getting ready or on the way."],
       ["vote", "Vote", "/govern/?in=tac", "Vote on proposals with your TAC, from Bitcoin, Ethereum or the Tacit chain. A vote moves nothing."]]],
-    "defi": ["DeFi", "Swap, farm and stake, privately when you want.", [
-      ["swap", "Swap", "/#/defi/swap", ""],
+    "defi": ["Earn", "Farm with ETH or stake TAC.", [
       ["farm", "Farm", "/farm/", "Pick a farm, put ETH in, earn TAC."],
       ["stake", "Stake", "/tac/?v=stake#private", "Stake TAC on the Tacit chain: it earns a share of every payment, with no lock."]]],
     "payments": ["Pay", "Send to anyone, ask to be paid, or leave TAC for someone with no wallet yet.", [
@@ -236,7 +235,7 @@
     "rewards": ["Rewards", "Your airdrop, your points and the leaderboard.", []]
   };
   // the More page's line for each page of the menu
-  const ABOUT = { '/#/chains': 'between Bitcoin and Ethereum: bridge TAC and more, swap BTC and ETH', '/vault/': 'against BTC or TAC', '/rewards/': 'airdrop, points, leaderboard',
+  const ABOUT = { '/farm/': 'Farm or stake TAC', '/#/chains': 'between Bitcoin and Ethereum: bridge TAC and more, swap BTC and ETH', '/vault/': 'against BTC or TAC', '/rewards/': 'airdrop, points, leaderboard',
     '/assets/': 'TAC, tETH, cBTC, cUSD and how each is backed', '/tac/': 'the Tacit chain: how it works, what it rests on', '/trade/tac/?src=menu': 'TAC: price, buy and sell, shield, stake, bridge', '/pay/': 'BTC, TAC and ETH paid privately from one key', '/bridge/': 'every way between Bitcoin and Ethereum', '/btc/': 'swap Bitcoin and ETH directly, either way',
     '/etch/': 'issue your own asset', '/shop/': 'addresses that start with zeros, for TAC', '/prove/': 'run a prover, send waiting settles', '/tasks/': 'small jobs paid in TAC', '/face/': 'buy TAC: the biggest buyer wins the address', '/praxis/': 'help build the key for smart contracts on Bitcoin', '/govern/': 'TAC holders signal on proposals, voting from Bitcoin or Ethereum', '/crowd/': 'everyone building and backing Tacit' };
   // the mock-up's addresses for what is a page, a sheet or another address here
@@ -247,7 +246,7 @@
   // (?in=tac, which TAC's own tabs carry), so the head over the page is the section the holder came through. Govern is the menu's page as it
   // always was, and TAC's Vote tab by the same mark: opened from the menu it has no section over it.
   const inTac = (view) => new URLSearchParams(location.search).get('in') === 'tac' && SEC.tac[2].some((v) => v[0] === view);
-  const HREF = { portfolio: '/#portfolio', payments: '/#/payments', defi: '/#/defi', tac: '/trade/tac/?src=menu', chains: '/#/chains', borrow: '/vault/', rewards: '/rewards/', menu: '/#/menu' };
+  const HREF = { portfolio: '/#portfolio', payments: '/#/payments', defi: '/farm/', tac: '/trade/tac/?src=menu', chains: '/#/chains', borrow: '/vault/', rewards: '/rewards/', menu: '/#/menu' };
   const main = document.querySelector('main');
   if (!main || !document.querySelector('.sn')) return;
   const front = () => location.pathname === '/' || location.pathname === '/index.html';
@@ -269,7 +268,7 @@
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   // the view's own address: false when it is another page's (that page is loading in this one's place), and the address made the view's own when
-  // it named a view the section lacks or none (/#/defi is /#/defi/swap), without a step in the history
+  // it named a view the section lacks or none, without a step in the history
   const home = (a, nav) => {
     // TAC's page cut to a view reads its form from the address's part after #: one that came without it (a bookmark of the address the page had
     // rewritten, back or forward to it) gets the view's own, before the page reads it. Only on arriving: the page's own changes of address are its own.
@@ -313,9 +312,19 @@
   document.addEventListener('click', (e) => { if (e.target.closest?.('#sec-head .sh-t a')) { pressed = true; setTimeout(() => { pressed = false; }, 400); } }, true);
   document.fonts?.ready.then(() => place(false));
   const sync = (nav = false) => {
+    if (front() && /^#\/defi(?:\/swap)?\/?$/.test(location.hash)) { location.replace('/swap/' + location.search); return; }
     if (front() && ELSE[location.hash]) { location.replace(ELSE[location.hash]); return; }
     const a = at();
     if (!home(a, nav)) return;
+    if (document.documentElement.dataset.page === 'swap') {
+      for (const link of document.querySelectorAll('.sn > a[href="/swap/"], .bn a[href="/swap/"]')) link.setAttribute('aria-current', 'page');
+    }
+    const earning = a?.[0] === 'defi';
+    document.querySelector('.sn-earn summary')?.classList.toggle('here', earning);
+    for (const link of document.querySelectorAll('.sn-earn-links a')) {
+      if (earning && link.getAttribute('href') === SEC.defi[2].find(([id]) => id === a[1])?.[2]) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
     const key = a ? a.join('/') : '';
     if (key === shown) return;
     shown = key;

@@ -2607,9 +2607,13 @@ function transitionHeight(el, from, clip = false) {
   }
   const to = el.getBoundingClientRect().height;
   if (from && to && Math.abs(to - from) >= 1 && el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const style = getComputedStyle(el);
+    const time = style.getPropertyValue('--motion-resize-duration').trim();
+    const duration = parseFloat(time) * (time.endsWith('ms') ? 1 : 1000);
+    if (!(duration > 0)) return to;
     const frame = height => ({ blockSize: `${height}px`, ...(clip ? { overflow: 'clip' } : {}) });
     el.animate([frame(from), frame(to)], {
-      id: 'surface-height', duration: 180, easing: getComputedStyle(el).getPropertyValue('--ease').trim(),
+      id: 'surface-height', duration, easing: style.getPropertyValue('--motion-resize-ease').trim(),
     });
   }
   return to;

@@ -3210,7 +3210,7 @@ function paintPfPage() {
 }
 const SEC_TITLE = { payments: 'payments', defi: 'defi', tac: '$TAC', chains: 'chains', menu: 'more' };
 function viewTitle() {
-  if (document.documentElement.dataset.page === 'swap' && !PFP.on) { document.title = 'tacit swap'; return; }
+  if (document.documentElement.dataset.page === 'swap' && !PFP.on) { document.title = 'tacit ' + hxTabKey(); return; }
   const sec = (document.documentElement.dataset.sec || '').split('/')[0];
   document.title = `tacit ${SEC_TITLE[sec] || (PFP.on ? 'portfolio' : TACP.on ? 'TAC' : document.documentElement.dataset.page === 'spx' ? 'SPX' : 'defi')}`;
 }
@@ -10902,7 +10902,8 @@ const HX = { tab: 'swap', flow: DEPOSITS_PAUSED ? null : 'shield', mode: 'swap',
 const HX_SWQ0 = HX.swq;
 const HXM = { key: null, cb: null, amt: '', all: '' };
 const HX_TABS = [['swap', 'Swap'], ['bridge', 'Bridge'], ['send', 'Send'], ['earn', 'Earn'], ['borrow', 'Borrow']];
-const HX_HEAD = [['shield', 'Shield'], ['swap', 'Swap'], ['send', 'Send'], ['earn', 'Earn'], ['more', 'More']];
+const SWAP_PAGE = document.documentElement.dataset.page === 'swap';
+const HX_HEAD = SWAP_PAGE ? [['swap', 'Swap'], ['send', 'Send'], ['bridge', 'Bridge'], ['shield', 'Shield']] : [['shield', 'Shield'], ['swap', 'Swap'], ['send', 'Send'], ['earn', 'Earn'], ['more', 'More']];
 const HX_HEAD_W = [110, 91, 87, 88, 88];
 const hxHeadVars = (i) => {
   const all = HX_HEAD_W.reduce((a, b) => a + b, 0), w = HX_HEAD_W[i] ?? 0, before = HX_HEAD_W.slice(0, Math.max(i, 0)).reduce((a, b) => a + b, 0);
@@ -10924,7 +10925,7 @@ const spxKey = (k) => String(k).includes(SPX_A);
 const spxPooled = () => xtOf(`xp${SPX_A}`)?.pooled === true;
 const hxViaKey = () => (hxBrTo(HX.br) === 'private' ? 'shield' : HX_SH[HX.br]?.priv ? 'withdraw' : null);
 const hxHeadKey = () => (HX.tab === 'swap' ? HX.flow || 'swap' : HX.tab === 'bridge' && HX.via && hxViaKey() ? hxViaKey() : HX.tab === 'bridge' || HX.tab === 'borrow' ? 'more' : HX.tab);
-const hxTabKey = () => (hxHeadKey() === 'withdraw' ? 'shield' : hxHeadKey());
+const hxTabKey = () => SWAP_PAGE && HX.tab === 'bridge' && !HX.via ? 'bridge' : (hxHeadKey() === 'withdraw' ? 'shield' : hxHeadKey());
 const hxTabWord = (k, word) => (k === 'shield' && (DEPOSITS_PAUSED || hxHeadKey() === 'withdraw') ? 'Withdraw' : SPXP && k === 'more' ? 'Bridge' : word);
 function hxSetTab(k) {
   if (DEPOSITS_PAUSED && k === 'shield') k = 'withdraw';
@@ -15285,6 +15286,12 @@ function hxAskFromUrl() {
 function hxUrl() {
   if (!history.replaceState) return;
   const u = new URLSearchParams(location.search), amt = u.get('amt');
+  if (SWAP_PAGE) {
+    const action = hxTabKey();
+    if (action === 'swap') u.delete('action');
+    else u.set('action', action);
+    viewTitle();
+  }
   for (const k of HX_QK) u.delete(k);
   if (HX.tab === 'swap' && amt && (SWC.touched || SWC.url)) u.set('amt', amt);
   if (HX.tab === 'swap' && !HX.flow && HX.swq !== HX_SWQ0 && (SWC.touched || SWC.url)) {
@@ -15900,7 +15907,7 @@ function paintHx() {
   const hk = hxHeadKey(), tk = hxTabKey();
   const tab = ([k, label]) => html`<button type="button" role="tab" id="hx-tab-${k}" aria-controls="hx-panel" data-hxm="${k}" aria-selected="${tk === k}" tabindex="${tk === k ? 0 : -1}"${dot(k)}${SPXP && k === 'swap' && !spxPooled() ? html` data-off aria-disabled="true" title="Opens once a tETH / SPX pool is live"` : ''}><span class="w">${hxTabWord(k, label)}</span></button>`;
   const head = html`<div class="hx-h" role="tablist" aria-label="What to do" style="${hxHeadVars(HX_HEAD.findIndex(([k]) => k === tk)).map(([p, v]) => `${p}: ${v}`).join('; ')}; --n: ${HX_HEAD.length}; --cols: ${HX_HEAD_W.map((w) => `${w}fr`).join(' ')}">${HX_HEAD.map(tab)}</div>`;
-  const more = hk === 'more' && !SPXP ? html`<div class="hx-mode hx-more" role="tablist" aria-label="Bridge or borrow">${HX_MORE.map(([k, t]) => html`<button type="button" role="tab" id="hx-tab-${k}" aria-controls="hx-panel" data-hxm="${k}" aria-selected="${String(HX.tab === k)}" tabindex="${HX.tab === k ? 0 : -1}"${dot(k)}>${t}</button>`)}</div>` : '';
+  const more = hk === 'more' && !SWAP_PAGE && !SPXP ? html`<div class="hx-mode hx-more" role="tablist" aria-label="Bridge or borrow">${HX_MORE.map(([k, t]) => html`<button type="button" role="tab" id="hx-tab-${k}" aria-controls="hx-panel" data-hxm="${k}" aria-selected="${String(HX.tab === k)}" tabindex="${HX.tab === k ? 0 : -1}"${dot(k)}>${t}</button>`)}</div>` : '';
   const coin = (id, label, groups, cur) => {
     const all = groups.flatMap(([, l]) => l), [k0, u, ic] = all.find(([x]) => x === cur) || all[0];
     const opt = ([x, u2, ic2, , n]) => html`<option value="${x}" data-u="${u2}" data-ic="${ic2}" data-sub="${hxSubOf(id, x)}"${x === cur ? ' selected' : ''}>${n || u2}</option>`;
@@ -16447,11 +16454,11 @@ function hxSync() {
   if (HX.tab === 'bridge' && (hxHeldBr() !== HX.heldBr || HX.qPub !== (S.key?.pubHex || ''))) hxQuoteSoon();
 }
 hxRecall();
-if (document.documentElement.dataset.page === 'swap') {
-  HX.tab = 'swap';
-  HX.flow = null;
+if (SWAP_PAGE) {
+  const action = new URLSearchParams(location.search).get('action');
+  hxSetTab(HX_HEAD.some(([key]) => key === action) ? action : 'swap');
 }
-hxAskFromUrl();
+if (!SWAP_PAGE || hxTabKey() === 'swap') hxAskFromUrl();
 hxPromoStart();
 hxHomeInit();
 paintHx();

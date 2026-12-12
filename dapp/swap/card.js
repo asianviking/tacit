@@ -3218,9 +3218,7 @@ function arrows(box, attr) {
 const side = (s) => `<span class="where" id="${s}-at"></span>`;
 const CP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const markup = (o) => `${o.settings ? `<details class="sw-settings" hidden>
-    <summary aria-label="Swap settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
-      <path d="M10 2h4l.6 2.5 2 .95 2.35-.95 2 3.45-1.9 1.8v4.5l1.9 1.8-2 3.45-2.35-.95-2 .95L14 22h-4l-.6-2.5-2-.95-2.35.95-2-3.45 1.9-1.8v-4.5l-1.9-1.8 2-3.45 2.35.95 2-.95Z"/><circle cx="12" cy="12" r="3.5"/>
-    </svg></summary>
+    <summary aria-label="Swap settings"><span class="settings-icon" aria-hidden="true"></span></summary>
     <div class="sw-options">
       <strong>Swap settings</strong>
       <div class="slip-help">Slippage tolerance

@@ -624,6 +624,7 @@ html:not([data-page="spx"]) {
 .swc .sw-settings summary { list-style: none; cursor: pointer; color: var(--mute); }
 .swc .sw-settings summary::-webkit-details-marker { display: none; }
 .swc .sw-settings > summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; }
+.swc .settings-icon { width: 20px; height: 20px; background: currentColor; mask: url('/icons/lucide/settings.svg') center / contain no-repeat; }
 .swc .sw-settings > summary[data-custom]::after { content: ''; position: absolute; top: 6px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
 .swc .sw-settings[open] > summary, .swc .sw-settings summary:hover { color: var(--ink); }
 .swc .sw-settings[open] > summary { background: var(--field); }

@@ -3210,6 +3210,7 @@ function paintPfPage() {
 }
 const SEC_TITLE = { payments: 'payments', defi: 'defi', tac: '$TAC', chains: 'chains', menu: 'more' };
 function viewTitle() {
+  if (document.documentElement.dataset.page === 'swap' && !PFP.on) { document.title = 'tacit swap'; return; }
   const sec = (document.documentElement.dataset.sec || '').split('/')[0];
   document.title = `tacit ${SEC_TITLE[sec] || (PFP.on ? 'portfolio' : TACP.on ? 'TAC' : document.documentElement.dataset.page === 'spx' ? 'SPX' : 'defi')}`;
 }
@@ -16446,6 +16447,10 @@ function hxSync() {
   if (HX.tab === 'bridge' && (hxHeldBr() !== HX.heldBr || HX.qPub !== (S.key?.pubHex || ''))) hxQuoteSoon();
 }
 hxRecall();
+if (document.documentElement.dataset.page === 'swap') {
+  HX.tab = 'swap';
+  HX.flow = null;
+}
 hxAskFromUrl();
 hxPromoStart();
 hxHomeInit();

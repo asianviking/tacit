@@ -235,7 +235,7 @@ const FARM_CB_FILES = ['farm/zap.js', 'farm/app.js', 'farm/index.html'];
 const LARGE_POOL_CB_FILES = ['fixed-pool-notes.js', 'fixed-pool-flow.js', 'fixed-pool-box.js', 'fixed-pool-pay.js'];
 // dapp/bridge/ follows this browser's bridges and shows how each way is proven: its reading of the journals first, then app.js, then the page.
 const BRIDGE_CB_FILES = ['bridge/track.js', 'bridge/mover.js', 'bridge/app.js', 'bridge/index.html'];
-// dapp/swap/ is the swap card the front page's Swap tab draws (its own address only forwards there): its routes first (and the aggregated route
+// dapp/swap/ is the swap card shared by the front page and /swap/: its routes first (and the aggregated route
 // over them), the private swaps (later.js reads the aggregated route), then the card.
 const SWAP_CB_FILES = ['gas-relay.js', 'swap/route.js', 'swap/aggregate.js', 'swap/solvers.js', 'swap/bitcoin-pool.js', 'swap/bitcoin.js','swap/atomic-probe.js', 'swap/atomic-market.js', 'swap/atomic.js', 'swap/private.js', 'swap/later.js', 'swap/link.js', 'swap/route-name.js', 'swap/card.js'];
 // dapp/btc/ is the BTC and ETH page: the swap card's lane (swapped above, so its tokens are final), then app.js, then the page.
@@ -385,6 +385,21 @@ function spxPage(write) {
   if (got === want) return [];
   if (write) writeFileSync(SPX_HTML, want);
   return ['spx/index.html is not /index.html made for /spx/'];
+}
+// Keep the wallet, sheets and swap card on the same build as the landing page.
+function swapPage(write) {
+  const file = join(DAPP_DIR, 'swap', 'index.html');
+  const want = readFileSync(WELD_HTML, 'utf8')
+    .replace('<html lang="en">', '<html lang="en" data-page="swap">')
+    .replace('rel="canonical" href="https://tacit.finance/"', 'rel="canonical" href="https://tacit.finance/swap/"')
+    .replace('property="og:url" content="https://tacit.finance/"', 'property="og:url" content="https://tacit.finance/swap/"')
+    .replace('<title>tacit defi</title>', '<title>tacit swap</title>')
+    .replace('content="tacit defi"', 'content="tacit swap"')
+    .replace(/<h1 id="hero-h">.*?<\/h1>/, '<h1 id="hero-h">Swap</h1>');
+  if (!want.includes('id="hero-h">Swap</h1>') || !want.includes('html[data-page="swap"]')) throw new Error('Update swapPage for the new landing markup');
+  if (existsSync(file) && readFileSync(file, 'utf8') === want) return [];
+  if (write) writeFileSync(file, want);
+  return ['swap/index.html is out of date'];
 }
 function tradeAssetPages(write) {
   const drift = [];
@@ -721,7 +736,7 @@ async function main() {
     if (gotPreboot !== wantPreboot) drift.push(`classic.html preboot.js ?cb=${gotPreboot} but sha256(dapp/preboot.js)=${wantPreboot}`);
     if (gotSw !== wantSw) drift.push(`sw.js CACHE_VERSION suffix ${gotSw} but sha256(vendor‖prf-wallet)=${wantSw}`);
     drift.push(...siteChrome(false), ...frontSheets(false), ...pageCacheBust(SATS_CB_FILES, false), ...pageCacheBust(STARFISH_CB_FILES, false), ...pageCacheBust(REWARDS_CB_FILES, false), ...pageCacheBust(FARM_CB_FILES, false), ...pageCacheBust(LARGE_POOL_CB_FILES, false), ...pageCacheBust(BRIDGE_CB_FILES, false), ...pageCacheBust(WELD_CB_FILES, false), ...pageCacheBust(TAC_CB_FILES, false), ...btcMarketCss(false), ...tethPageStyle(false), ...pageCacheBust(TRADE_CB_FILES, false), ...tradeAssetPages(false), ...pageCacheBust(VAULT_CB_FILES, false), ...pageCacheBust(TASKS_CB_FILES, false), ...pageCacheBust(DISCORD_CB_FILES, false), ...pageCacheBust(GOVERN_CB_FILES, false), ...pageCacheBust(PRAXIS_CB_FILES, false), ...pageCacheBust(PRAXIS_SIGNET_CB_FILES, false), ...pageCacheBust(SHOP_CB_FILES, false), ...pageCacheBust(FACE_CB_FILES, false), ...pageCacheBust(FAST_CB_FILES, false), ...pageCacheBust(CHAIN_CB_FILES, false), ...pageCacheBust(PROVE_CB_FILES, false), ...pageCacheBust(HELP_CB_FILES, false), ...pageCacheBust(CROWD_CB_FILES, false), ...pageCacheBust(QUANTUM_CB_FILES, false), ...pageCacheBust(NODES_CB_FILES, false), ...pageCacheBust(BUILD_CB_FILES, false), ...pageCacheBust(SWAP_CB_FILES, false), ...pageCacheBust(BTC_CB_FILES, false), ...pageCacheBust(ETCH_CB_FILES, false), ...pageCacheBust(ASSETS_CB_FILES, false), ...pageCacheBust(SPLITTER_CB_FILES, false), ...pageCacheBust(PQ_CB_FILES, false), ...pageCacheBust(RELAY_CB_FILES, false), ...pageCacheBust(PAY_CB_FILES, false));
-    drift.push(...pageCacheBust(RECOVER_CB_FILES, false), ...pageImportMaps(false), ...pagePreloads(false), ...pageCacheBust(HARNESS_CB_FILES, false), ...tacPage(false), ...spxPage(false));
+    drift.push(...pageCacheBust(RECOVER_CB_FILES, false), ...pageImportMaps(false), ...pagePreloads(false), ...pageCacheBust(HARNESS_CB_FILES, false), ...tacPage(false), ...spxPage(false), ...swapPage(false));
     if (drift.length) {
       console.error('✗ cache-bust tokens or preload links are stale — run `npm run build` and commit the result:');
       for (const d of drift) console.error(`    ${d}`);
@@ -837,6 +852,7 @@ async function main() {
       if (v.digest) console.log(`• ${page.name} CSP hash: ${v.digest}${v.changed ? ' (updated)' : ' (unchanged)'}`);
     }
     console.log(`• TAC's page: ${tacPage(true).length ? 'made again from index.html' : 'unchanged'}`);
+    console.log(`• Swap page: ${swapPage(true).length ? 'made again from index.html' : 'unchanged'}`);
     console.log(`• SPX page: ${spxPage(true).length ? 'made again from index.html' : 'unchanged'}`);
     const swVer = updateCacheVersion(readFileSync(SW_JS), bundle, prfWallet);
     console.log(`• SW cache version: ${swVer.token}${swVer.changed ? ' (updated — will bust STATIC_CACHE)' : ' (unchanged)'}`);

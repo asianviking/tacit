@@ -25,6 +25,19 @@
     if (seg === 'vault/tac') return away('/vault/' + q + h);
     if (seg === 'vault/btc') return away('/vault/' + q + (h && h !== '#' ? h : '#btc'));
     if (PAGES.indexOf(seg) !== -1 && !/\/$/.test(path)) return away('/' + seg + '/' + q + h);
+    if (seg === 'swap' || path === '/swap/index.html') {
+      if (h === '#earn') return away('/' + q + '#farm/public');
+      if (h === '#bitcoin' || h === '#pool') {
+        var swap = new URLSearchParams(q);
+        swap.set('from', swap.get('from') || 'tETH');
+        swap.set('to', swap.get('to') || 'TAC');
+        swap.set('from-at', 'btc');
+        swap.set('to-at', 'btc');
+        if (h === '#pool') swap.set('pool', '1');
+        history.replaceState(null, '', '/swap/?' + swap);
+      }
+      return;
+    }
     if (seg === 'classic') return away(CLASSIC + q + h);
     if (seg === 'tac' || seg === 'spx') return;
     if (TABS.indexOf(seg) !== -1) {

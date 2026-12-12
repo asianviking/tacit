@@ -15386,7 +15386,7 @@ function swcBar(k) {
   const s = SWC_SECS[k];
   if (s) proveBar(q, typeof s === 'function' ? s() : s);
 }
-const swcLoad = () => (SWC.p ||= import('/swap/card.js?cb=6886ce7d').catch((e) => { SWC.p = null; throw e; }));
+const swcLoad = () => (SWC.p ||= import('/swap/card.js?cb=e91b69bc').catch((e) => { SWC.p = null; throw e; }));
 const hxActionWarm = () => { swcLoad().catch(() => {}); hxWarm(); hxWarmWrap(); };
 const LBT = { p: null, at: 0 };
 const lbToday = () => {
@@ -15460,8 +15460,9 @@ function hxLeadPaint() {
   else if (hk === 'earn') t = SPXP ? 'Farm with SPX, ETH or TAC, privately. This supports the Tacit privacy protocol.' : HX.from === 'ether' ? 'ETH into a farm, privately. TAC every day.' : 'Private tETH into a farm. TAC every day.';
   else t = HX.tab === 'borrow' ? 'Lock BTC or deposit TAC, then borrow.' : 'Between Bitcoin and Ethereum, both ways.';
   const way = hk === 'swap' && SWC.card?.atomic && !/^chains/.test(document.documentElement.dataset.sec || '') && SWC.card.params().get('from-at') === 'btc' ? 'No BTC? Swap on Ethereum' : '';
-  if (el.textContent === (way ? `${t} ${way}` : t)) return;
-  el.textContent = way ? `${t} ` : t;
+  if (SWAP_PAGE || homePreview()) t = '';
+  if (el.textContent === [t, way].filter(Boolean).join(' ')) return;
+  el.textContent = way && t ? `${t} ` : t;
   if (way) el.append(Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: way, onclick: hxEthSwap }));
 }
 // the card's own Ethereum swap: the pair it remembers, or its usual one when what it remembers is itself the Bitcoin lane

@@ -1716,7 +1716,7 @@ function readFee() {
 }
 const amountWord = (amt, dec) => (/^\s*\d*[.,]\d+\s*$/.test(String(amt || '')) && String(amt).split(/[.,]/)[1].trim().length > dec ? `At most ${dec} decimals` : 'Enter an amount');
 const eth2 = (wei) => { const n = Number(wei) / 1e18; return tidy(n >= 1 || !(n > 0) ? n.toFixed(2) : n.toFixed(Math.min(18, 1 - Math.floor(Math.log10(n))))); };
-const LATER_TIP = 'Deposit now into a private pool and swap out later, so nothing onchain links your wallet to where the tokens go.';
+const LATER_TIP = 'Deposit into a private pool now and swap later. This makes it harder to link your wallet to the recipient. Timing and amounts can still give clues.';
 function paintLater(q, r, kind) {
   const pre = laterFits(kind) && !(Number(S.amt) > 0) && !q;
   const el = $('#later'), fits = laterFits(kind) && (!!r || !!q?.busy || (LATER.on && !!q?.lt) || pre);
@@ -1729,10 +1729,27 @@ function paintLater(q, r, kind) {
   if (el.dataset.k !== k) {
     el.dataset.k = k;
     el.classList.toggle('on', LATER.on);
-    el.innerHTML = `<button type="button" class="tgl" id="later-on" role="switch" aria-checked="${LATER.on}" title="${esc(LATER_TIP)}"><svg class="tk sm" aria-hidden="true"><use href="#tk-peth"/></svg><span class="tg-t"><b>Swap privately</b><small>${LATER.on ? 'your wallet and the address are not linked' : 'hides where it goes'}</small></span><span class="pill" aria-hidden="true"></span></button>`
+    el.innerHTML = `<div class="privacy-row">
+      <button type="button" class="tgl" id="later-on" role="switch" aria-checked="${LATER.on}" aria-describedby="privacy-tip"><svg class="tk sm" aria-hidden="true"><use href="#tk-peth"/></svg><b>Swap privately</b><span class="pill" aria-hidden="true"></span></button>
+      <button type="button" id="privacy-help" aria-label="How private swaps work" aria-describedby="privacy-tip" aria-expanded="false" aria-controls="privacy-tip"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path stroke-linecap="round" d="M10 9v5M10 6v.2"/></svg></button>
+      <span id="privacy-tip" role="tooltip" hidden>${esc(LATER_TIP)}</span>
+    </div>`
       + (LATER.on && !pre ? (viaRow ? viaHtml(th) : '') + (gasRow ? gasHtml(dw) : '')
         + `<div class="buf" title="Deposit more than you swap, so the deposit and the swap do not match. What is not swapped stays yours, private in the pool."><span>Blur the amount<small> · the extra stays yours</small></span><input type="range" id="later-x" min="5" max="100" step="5" value="${LATER.pct}" aria-label="How much more to deposit than you swap, so the two do not match; the extra stays yours, private"><b id="later-xv"></b></div>`
         + `<ol class="st pre" aria-label="How it goes"><li><i class="mk" aria-hidden="true">1</i><span>Deposit <b id="later-dep"></b></span></li><li><i class="mk" aria-hidden="true">2</i><span>Wait</span></li><li><i class="mk" aria-hidden="true">3</i><span>Swap</span></li>${laterPool() && laterDest().kind !== 'address' ? '<li><i class="mk" aria-hidden="true">4</i><span>Private</span></li>' : ''}</ol><p class="later-note" id="later-note"></p>` : '');
+    const help = $('#privacy-help'), tip = $('#privacy-tip');
+    let pinned = false;
+    const show = (open) => {
+      if (!open) pinned = false;
+      tip.hidden = !open;
+      help.setAttribute('aria-expanded', String(open));
+    };
+    help.onpointerenter = e => { if (e.pointerType === 'mouse') show(true); };
+    help.onpointerleave = e => { if (e.pointerType === 'mouse' && !pinned && !help.matches(':focus-visible')) show(false); };
+    help.onfocus = () => { if (help.matches(':focus-visible')) show(true); };
+    help.onblur = () => show(false);
+    help.onclick = () => { help.focus({ preventScroll: true }); pinned = !pinned; show(pinned); };
+    help.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); show(false); } };
   }
   if (!LATER.on || pre) return;
   if (viaRow) viaPaint(th, hopOn);

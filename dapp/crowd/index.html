@@ -540,9 +540,12 @@ header.top .sn-earn-links a[aria-current]{color:var(--ink);background:var(--hair
 @media(prefers-color-scheme:dark){
   :is(header.top .sn,.bn){--nav-active:#2a2b31}
 }
-:root header.top .sn{position:relative;isolation:isolate}
+:root header.top .sn{position:relative;isolation:isolate;justify-content:flex-start}
+header.top .sn::before,header.top .sn::after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;border-radius:999px;
+}
 :root header.top .sn::after{
-  content:"";position:absolute;pointer-events:none;z-index:-1;left:0;border-radius:999px;
+  left:0;
   width:var(--pill-width,0px);height:36px;transform:translateX(var(--pill-x,0px));
   opacity:var(--pill-opacity,0);transition:opacity .15s ease-out;
   background:var(--nav-active);box-shadow:0 1px 3px #0002,inset 0 1px #ffffff12;
@@ -561,7 +564,6 @@ header.top .sn-earn-links a[aria-current]{color:var(--ink);background:var(--hair
 :root header.top .brand .tk{width:30px;height:30px;flex:none}
 :root header.top .brand b{font:italic 400 30px/1 NavSerif,serif;letter-spacing:-.01em}
 :root header.top .top-r{margin-left:0;justify-content:flex-end}
-:root header.top .sn{justify-content:flex-start}
 header.top .sn:has(.sa:not([hidden])){--nav-tools:92px}
 :root header.top .sn>a:first-child{
   margin-left:clamp(0px,50cqw - var(--logo-space,180px) - var(--links-width,292px)/2,100% - var(--links-width,292px) - var(--nav-tools,50px));
@@ -574,9 +576,14 @@ header.top .sn:has(.sa:not([hidden])){--nav-tools:92px}
 }
 @container top (min-width:540px) and (max-width:659px){
   :root header.top :is(.brand,.sn){--logo-space:38px}
+  :root header.top .chip .wide{display:none}
+  :root header.top .chip .narrow{display:inline}
 }
 @container top (max-width:539px){
   :root header.top :is(.brand,.sn){--logo-space:auto}
+  header.top .sn::before,header.top .sn::after{display:none}
+  :root header.top .brand{max-width:calc(100cqw - 156px)}
+  :root header.top .brand i{overflow:hidden;text-overflow:ellipsis}
 }
 @container top (min-width:350px) and (max-width:539px){
   :root header.top .brand i:not(.trade-brand-desktop){display:inline}
@@ -592,23 +599,15 @@ header.top .sn:has(.sa:not([hidden])){--nav-tools:92px}
 @container top (min-width:900px) and (max-width:959px){
   :root header.top .top-r>.chip:not(.act){min-width:0;max-width:180px;padding-inline:9px}
 }
-@container top (max-width:539px){
-  :root header.top .brand{max-width:calc(100cqw - 156px)}
-  :root header.top .brand i{overflow:hidden;text-overflow:ellipsis}
-}
-@container top (min-width:540px) and (max-width:659px){
-  :root header.top .chip .wide{display:none}
-  :root header.top .chip .narrow{display:inline}
-}
 @container top (min-width:540px){
   :root header.top .sn{flex:1 1 0%;min-width:calc(var(--links-width,292px) + var(--nav-tools,50px))}
 }
 :root header.top .top-r>:is(#act,#hold-tot){flex:none}
-:root header.top .top-r>#hold-tot{max-width:none}
 :root header.top #wallet{padding-inline:10px;gap:6px;max-width:100%}
 @container top (min-width:900px) and (max-width:1059px){
-  :root header.top .top-r:has(#hold-tot:not([hidden]),#act:not([hidden]),.account-avatar) .sn>a,
-  :root header.top .top-r:has(#hold-tot:not([hidden]),#act:not([hidden]),.account-avatar) .sn>.sn-earn>summary{padding-inline:6px}
+  :root header.top .top-r:has(#hold-tot:not([hidden]),#act:not([hidden]),.account-avatar) .sn{
+    &>a,&>.sn-earn>summary{padding-inline:6px}
+  }
 }
 @container top (max-width:379px) or (min-width:540px) and (max-width:799px){
   :root header.top .top-r{gap:3px}
@@ -624,7 +623,6 @@ header.top .sn:has(.sa:not([hidden])){--nav-tools:92px}
   :root header.top .top-r:has(#act:not([hidden])) .sn{gap:0;min-width:calc(var(--links-width) + 40px)}
   :root header.top .top-r:has(#act:not([hidden])) .sn>a{min-width:32px;width:32px}
 }
-header.top .sn::before{content:"";position:absolute;pointer-events:none;z-index:-1;border-radius:999px}
 :root header.top .sn>a:not(.sa),:root header.top .sn .sn-earn>summary{
   transform:none;background:transparent;border-radius:999px;transition:color .15s ease-out;
 }
@@ -685,7 +683,7 @@ header.top #wallet .wallet-amount{display:none}
   header.top #wallet #wallet-avatar{width:24px;height:24px;padding:0;border:0}
 }
 :root header.top .top-r>#hold-tot{
-  background:transparent;border:0;box-shadow:none;padding-inline:8px;min-height:44px;font-variant-numeric:tabular-nums;
+  max-width:none;background:transparent;border:0;box-shadow:none;padding-inline:8px;min-height:44px;font-variant-numeric:tabular-nums;
 }
 @media(hover:hover){
   header.top .top-r>#hold-tot:hover{text-decoration:underline;text-underline-offset:3px}
@@ -732,47 +730,34 @@ header.top .chip:is(#wallet-chip, #wallet, #chip) {
   padding-inline: 12px 6px;
   height: 36px;
   width: auto;
-}
-header.top .chip:has(>.account-avatar) :is(#wallet-label, #chip-label) {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 18ch;
-}
-header.top .chip:has(>.account-avatar) .dot:not(.warn),
-header.top .chip:has(>#wallet-pfp) .account-avatar,
-header.top .chip[data-masked] #wallet-pfp { display: none; }
-header.top .chip :is(.account-avatar, #wallet-pfp) {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  flex: none;
-  image-rendering: pixelated;
-  order: 1;
-}
-header.top .chip[data-masked]:has(>#wallet-pfp) .account-avatar { display: block; }
-header.top .chip:has(>.account-avatar) #wallet-label .address-detail { display: none; }
-:root header.top .chip[data-masked] :is(#wallet-label, #chip-label) { display: none; }
-:root header.top .chip:is(#wallet-chip, #wallet, #chip)[data-masked]:has(>.account-avatar) { width: 36px; padding: 0; }
-
-header.top .chip:has(>.account-avatar) .dot.warn { position: absolute; right: 3px; top: 2px; z-index: 1; }
-@container top (max-width: 899px) {
-  header.top .chip:has(>.account-avatar) :is(#wallet-label, #chip-label) {
-    position: absolute; clip-path: inset(50%); width: 1px; height: 1px;
-  }
-  :root header.top .chip:is(#wallet-chip, #wallet, #chip):has(>.account-avatar) {
+  &[data-masked] { width: 36px; padding: 0; }
+  @container top (max-width: 899px) {
     width: 44px; height: 44px; flex: none; padding: 0;
   }
-  header.top .chip :is(.account-avatar, #wallet-pfp) { width: 32px; height: 32px; }
 }
+header.top .chip:has(>.account-avatar) {
+  & :is(#wallet-label, #chip-label) {
+    min-width: 0; max-width: 18ch;
+    overflow: hidden; text-overflow: ellipsis;
+    @container top (max-width: 899px) {
+      position: absolute; clip-path: inset(50%); width: 1px; height: 1px;
+    }
+  }
+  & .dot:not(.warn), & #wallet-label .address-detail { display: none; }
+  & .dot.warn { position: absolute; right: 3px; top: 2px; z-index: 1; }
+}
+header.top .chip :is(.account-avatar, #wallet-pfp) {
+  width: 24px; height: 24px;
+  border-radius: 50%; flex: none; image-rendering: pixelated; order: 1;
+  @container top (max-width: 899px) { width: 32px; height: 32px; }
+}
+header.top .chip:has(>#wallet-pfp):not([data-masked]) .account-avatar,
+:root header.top .chip[data-masked] :is(#wallet-pfp, #wallet-label, #chip-label) { display: none; }
 @media (max-width: 640px) {
   header.top #wallet-chip[data-tacit-avatar] .account-avatar { display: none; }
 }
-@container top (max-width: 539px) {
-  header.top .sn::before, header.top .sn::after { display: none; }
-}
 </style>
-<script src="/chrome.js?cb=2e4f869d" defer></script>
+<script src="/chrome.js?cb=3752ce59" defer></script>
 <!-- chrome:head:end -->
 </head>
 <body>

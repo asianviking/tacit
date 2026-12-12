@@ -54,6 +54,7 @@
   const links = [...sn.querySelectorAll(':scope > a:not(.sa),.sn-earn > summary')];
   const set = (name, value) => sn.style.setProperty('--' + name, value + 'px');
   const positions = new Map();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let animation, hovered, focused, active;
   function layout() {
     positions.clear();
@@ -80,24 +81,23 @@
     const el = focused || hovered || sn.querySelector('.sn-earn[open]>summary') || sn.querySelector('.sn>a[aria-current],.sn-earn>summary.here');
     if (animate && active === el) return;
     active = el;
-    sn.style.setProperty('--pill-opacity', positions.has(el) ? 1 : 0);
-    if (!positions.has(el)) return;
-    const { x, width } = positions.get(el);
-    const previous = getComputedStyle(sn, '::after');
-    const matrix = new DOMMatrix(previous.transform);
-    const oldWidth = parseFloat(previous.width) * matrix.a;
+    const position = positions.get(el);
+    sn.style.setProperty('--pill-opacity', position ? 1 : 0);
+    if (!position) return;
+    const { x, width } = position;
+    let from;
+    if (animate && !reducedMotion.matches) {
+      const previous = getComputedStyle(sn, '::after');
+      const matrix = new DOMMatrix(previous.transform);
+      const old = parseFloat(previous.width) * matrix.a;
+      if (old) from = `translateX(${matrix.e + (old - width) / 2}px) scaleX(${old / width})`;
+    }
     animation?.cancel();
     set('pill-x', x);
     set('pill-width', width);
-    if (animate && oldWidth && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      animation = sn.animate(
-        [
-          { transform: 'translateX(' + (matrix.e + (oldWidth - width) / 2) + 'px) scaleX(' + oldWidth / width + ')' },
-          { transform: 'translateX(' + x + 'px)' },
-        ],
-        { pseudoElement: '::after', duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)' },
-      );
-    }
+    if (from) animation = sn.animate([{ transform: from, offset: 0 }], {
+      pseudoElement: '::after', duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)',
+    });
   }
   const item = node => node?.closest?.('.sn-earn')?.querySelector('summary') || node?.closest?.('.sn>a:not(.sa)');
   sn.addEventListener('pointerover', e => {

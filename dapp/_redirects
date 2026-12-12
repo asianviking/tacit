@@ -63,6 +63,11 @@
 /docs/chain    /docs/chain/    301
 /docs/btc    /docs/btc/    301
 /swap     /swap/     301
+/send  /send/  301
+/request  /request/  301
+/link  /link/  301
+/shield  /shield/  301
+/cross  /cross/  301
 /splitter  /splitter/  301
 /pq  /pq/  301
 /relay  /relay/  301

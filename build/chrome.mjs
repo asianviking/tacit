@@ -75,7 +75,7 @@ const svg = (k) => `<svg viewBox="0 0 24 24"${FILLED.has(k) ? ' class="fill"' : 
 // the ways to help build it (Prove is mining, Tasks pay for small jobs, the Praxis ceremony, Govern is where TAC holders signal on proposals). Build and Stats are in every page's footer. TAC's
 // entry opens the trade page, where a visitor who wants to buy or sell TAC looks first, and says (?src=menu) which door it was, which the page
 // counts and nothing else.
-const MAIN = [['portfolio', '/#portfolio', 'Portfolio'], ['tac', '/trade/tac/?src=menu', '$TAC'], ['swap', '/swap/', 'Swap'], ['payments', '/swap/?action=send', 'Pay'], ['chains', '/#/chains', 'Bridge'], ['borrow', '/vault/', 'Borrow'], ['rewards', '/rewards/', 'Rewards']];
+const MAIN = [['portfolio', '/#portfolio', 'Portfolio'], ['tac', '/trade/tac/?src=menu', '$TAC'], ['swap', '/swap/', 'Swap'], ['payments', '/send/', 'Pay'], ['chains', '/#/chains', 'Bridge'], ['borrow', '/vault/', 'Borrow'], ['rewards', '/rewards/', 'Rewards']];
 // the menu in three short groups, each under its name; every way between the chains (the Bridge page, BTC ⇄ ETH) is the Bridge section's
 const MORE = [
   ['Yours', [['assets', '/assets/', 'Assets'], ['chain', '/tac/', 'Tacit chain'], ['pay', '/pay/', 'Pay pool']]],
@@ -95,9 +95,9 @@ export function navHtml(key) {
         <a href="/tac/?v=stake#private">Stake</a>
       </div>
     </details>`;
-  const payments = [['send', 'Send'], ['request', 'Request'], ['claim', 'Send via link']];
+  const payments = [['send', 'Send'], ['request', 'Request'], ['link', 'Send via link']];
   const payLinks = (phone) => payments.slice(phone ? 1 : 0).map(([action, label]) =>
-    `<a${phone ? ' class="pr"' : ''} href="/swap/?action=${action}">${phone ? svg('payments') : ''}${label}</a>`).join('\n        ');
+    `<a${phone ? ' class="pr"' : ''} href="/${action}/">${phone ? svg('payments') : ''}${label}</a>`).join('\n        ');
   const pay = `<details class="sn-earn sn-pay">
       <summary title="Pay" aria-label="Pay">${svg('payments')}<span>Pay</span></summary>
       <div class="sn-earn-links">

@@ -3154,8 +3154,8 @@ const SECV = { hash: '' };
 const PF_HUE = { private: 'var(--blue)', pay: 'var(--green)', lp: 'var(--ok)', public: 'var(--faint)', bitcoin: 'var(--orange)' };
 const pfHeldGroups = (groups) => groups.filter((g) => PF_HUE[g.id] && Number.isFinite(g.usd) && g.usd > 0);
 const PF_FULL = { eth: 'Ether', btc: 'Bitcoin' };
-const PF_ACTS = { tac: [['Send', '/swap/?action=send'], ['Bridge', '/#/chains/bridge'], ['Swap', '/swap/'], ['Stake', '/tac/?v=stake#private']], eth: [['Send', '/swap/?action=send'], ['Make private', '/#card=shield'], ['Swap', '/swap/']],
-  btc: [['Send', '/swap/?action=send'], ['Lock for cBTC', '/vault/#btc']], usd: [['Send', '/swap/?action=send'], ['Move', '/#card=shield']] };
+const PF_ACTS = { tac: [['Send', '/send/'], ['Bridge', '/#/chains/bridge'], ['Swap', '/swap/'], ['Stake', '/tac/?v=stake#private']], eth: [['Send', '/send/'], ['Make private', '/#card=shield'], ['Swap', '/swap/']],
+  btc: [['Send', '/send/'], ['Lock for cBTC', '/vault/#btc']], usd: [['Send', '/send/'], ['Move', '/#card=shield']] };
 function pfPageView() {
   const groups = DASH.groups || [], w = DASH.worth, pf = byAsset(groups, { kind: dashKind });
   const isTac = (r) => r.key === 'tac' || r.key === 'tacpub', tacRows = groups.reduce((n, g) => n + g.rows.filter(isTac).length, 0);
@@ -15289,24 +15289,27 @@ function hxAskFromUrl() {
     const q = new URLSearchParams(p); q.delete('amt'); HX.swq = q.toString();
   } catch { }
 }
+// /bridge/ and /claim/ already belong to other pages.
+const ACTION_PATH = { swap: '/swap/', send: '/send/', request: '/request/', claim: '/link/', bridge: '/cross/', shield: '/shield/' };
 function hxUrl() {
+  let path = location.pathname;
   if (!history.replaceState) return;
   const u = new URLSearchParams(location.search), amt = u.get('amt');
   if (SWAP_PAGE) {
     const action = paymentAction();
+    path = ACTION_PATH[action] || '/swap/';
     const paying = HX.tab === 'send';
-    const active = paying ? '/swap/?action=send' : '/swap/';
+    const active = paying ? '/send/' : '/swap/';
     $('.sn-pay summary')?.classList.toggle('here', paying);
-    for (const link of $$('.sn-pay a, .sm-p a[href^="/swap/?action="]')) {
-      if (paying && link.getAttribute('href') === `/swap/?action=${action}`) link.setAttribute('aria-current', 'page');
+    for (const link of $$('.sn-pay a, .sm-p a[href="/request/"], .sm-p a[href="/link/"]')) {
+      if (paying && link.getAttribute('href') === path) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    for (const link of $$('.sn > a[href^="/swap/"], .bn a[href^="/swap/"]')) {
+    for (const link of $$('.sn > a[href^="/swap/"], .bn a[href="/swap/"], .bn a[href="/send/"]')) {
       if (link.getAttribute('href') === active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    if (action === 'swap') u.delete('action');
-    else u.set('action', action);
+    u.delete('action');
     viewTitle();
   }
   for (const k of HX_QK) u.delete(k);
@@ -15318,7 +15321,7 @@ function hxUrl() {
   }
   const qs = u.toString(), want = qs ? `?${qs}` : '';
   const hash = HX.routed && HX.tab === 'swap' && /^#card=(earn|send|shield):(?!ether:0x)/.test(location.hash) ? '' : location.hash;
-  if (location.search !== want || location.hash !== hash) history.replaceState(null, '', location.pathname + want + hash);
+  if (location.pathname !== path || location.search !== want || location.hash !== hash) history.replaceState(null, '', path + want + hash);
 }
 function hxRememberAmt() { try { sessionStorage.setItem(HX_AMT, JSON.stringify({ sig: hxSig(), amt: HX.amt })); } catch { } }
 function hxRecall() {
@@ -15510,7 +15513,7 @@ function openPreviewApp(mode) {
       toast('Allow session storage to carry your inputs into the app.', true);
       return;
     }
-    location.assign('/swap/?action=' + action);
+    location.assign(ACTION_PATH[action] || '/swap/');
     return;
   }
   const p = SWC.card.params();
@@ -16617,7 +16620,9 @@ function hxSync() {
 hxRecall();
 if (location.pathname === '/' && !location.hash) hxSetTab('swap');
 if (SWAP_PAGE) {
-  const action = new URLSearchParams(location.search).get('action');
+  const route = location.pathname.replace(/index\.html$/, '');
+  const action = Object.keys(ACTION_PATH).find(k => k !== 'swap' && ACTION_PATH[k] === route)
+    || new URLSearchParams(location.search).get('action');
   if (action === 'request' || action === 'claim') {
     hxSetTab('send');
     HX.ask = action === 'request';

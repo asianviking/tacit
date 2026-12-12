@@ -260,13 +260,13 @@
     "rewards": ["Rewards", "Your airdrop, your points and the leaderboard.", []]
   };
   // the More page's line for each page of the menu
-  const ABOUT = { '/swap/?action=request': 'Ask someone to pay you', '/swap/?action=claim': 'Create a claim link for shielded TAC on Bitcoin', '/farm/': 'Farm or stake TAC', '/#/chains': 'between Bitcoin and Ethereum: bridge TAC and more, swap BTC and ETH', '/vault/': 'against BTC or TAC', '/rewards/': 'airdrop, points, leaderboard',
+  const ABOUT = { '/request/': 'Ask someone to pay you', '/link/': 'Create a claim link for shielded TAC on Bitcoin', '/farm/': 'Farm or stake TAC', '/#/chains': 'between Bitcoin and Ethereum: bridge TAC and more, swap BTC and ETH', '/vault/': 'against BTC or TAC', '/rewards/': 'airdrop, points, leaderboard',
     '/assets/': 'TAC, tETH, cBTC, cUSD and how each is backed', '/tac/': 'the Tacit chain: how it works, what it rests on', '/trade/tac/?src=menu': 'TAC: price, buy and sell, shield, stake, bridge', '/pay/': 'BTC, TAC and ETH paid privately from one key', '/bridge/': 'every way between Bitcoin and Ethereum', '/btc/': 'swap Bitcoin and ETH directly, either way',
     '/etch/': 'issue your own asset', '/shop/': 'addresses that start with zeros, for TAC', '/prove/': 'run a prover, send waiting settles', '/tasks/': 'small jobs paid in TAC', '/face/': 'buy TAC: the biggest buyer wins the address', '/praxis/': 'help build the key for smart contracts on Bitcoin', '/govern/': 'TAC holders signal on proposals, voting from Bitcoin or Ethereum', '/crowd/': 'everyone building and backing Tacit' };
   // the mock-up's addresses for what is a page, a sheet or another address here
   const ELSE = {
-    '#/payments': '/swap/?action=send', '#/payments/send': '/swap/?action=send',
-    '#/payments/request': '/swap/?action=request', '#/payments/links': '/swap/?action=claim',
+    '#/payments': '/send/', '#/payments/send': '/send/',
+    '#/payments/request': '/request/', '#/payments/links': '/link/',
     '#/portfolio': '/#portfolio', '#/defi/earn': '/#card=earn', '#/borrow': '/vault/', '#/borrow/btc': '/vault/#btc', '#/borrow/tac': '/vault/', '#/rewards': '/rewards/', '#/more': '/#/menu', '#/activity': '/#activity',
     '#/account': '/#wallet', '#/account/wallet': '/#wallet', '#/account/addresses': '/#bitcoin/receive', '#/account/proofs': '/#prove-self' };
   const TAC_VIEW = { links: 'payments', stake: 'defi', notes: 'chains' };
@@ -274,7 +274,7 @@
   // (?in=tac, which TAC's own tabs carry), so the head over the page is the section the holder came through. Govern is the menu's page as it
   // always was, and TAC's Vote tab by the same mark: opened from the menu it has no section over it.
   const inTac = (view) => new URLSearchParams(location.search).get('in') === 'tac' && SEC.tac[2].some((v) => v[0] === view);
-  const HREF = { portfolio: '/#portfolio', payments: '/swap/?action=send', defi: '/farm/', tac: '/trade/tac/?src=menu', chains: '/#/chains', borrow: '/vault/', rewards: '/rewards/', menu: '/#/menu' };
+  const HREF = { portfolio: '/#portfolio', payments: '/send/', defi: '/farm/', tac: '/trade/tac/?src=menu', chains: '/#/chains', borrow: '/vault/', rewards: '/rewards/', menu: '/#/menu' };
   const main = document.querySelector('main');
   if (!main || !document.querySelector('.sn')) return;
   const front = () => location.pathname === '/' || location.pathname === '/index.html';

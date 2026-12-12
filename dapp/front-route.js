@@ -25,6 +25,7 @@
     if (seg === 'vault/tac') return away('/vault/' + q + h);
     if (seg === 'vault/btc') return away('/vault/' + q + (h && h !== '#' ? h : '#btc'));
     if (PAGES.indexOf(seg) !== -1 && !/\/$/.test(path)) return away('/' + seg + '/' + q + h);
+    if (/^\/(send|request|link|shield|cross)\/(index\.html)?$/.test(path)) return;
     if (seg === 'swap' || path === '/swap/index.html') {
       if (h === '#earn') return away('/' + q + '#farm/public');
       if (h === '#bitcoin' || h === '#pool') {

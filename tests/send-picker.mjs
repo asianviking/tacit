@@ -49,6 +49,7 @@ try {
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(`${BASE}swap/?action=send`, { waitUntil: 'commit' });
     await page.waitForSelector('#hx-panel .coin[data-pk="hx-sa"]', { timeout: 60000 });
+    ok(page.url() === BASE + 'send/', `${tag}: legacy action link resolves to /send/`);
     await sleep(800);
 
     // the place the coin is held in is where the picker opens, with a switch and the line on what that place is
@@ -119,7 +120,7 @@ try {
     await page.selectOption('#hx-sa', 'usdc');
     ok(!await page.$('#hx-panel .hx-sr') && await page.innerText('#hx-ask') === 'Request payment', `${tag}: one text action beneath Send`);
     await page.click('#hx-ask');
-    ok(await page.innerText('#hx-pay') === 'Send payment' && page.url().includes('action=request'), `${tag}: Request opens the request`);
+    ok(await page.innerText('#hx-pay') === 'Send payment' && new URL(page.url()).pathname === '/request/', `${tag}: Request opens the request`);
     await page.click('#hx-pay');
     await page.selectOption('#hx-sa', 'wusdc');
     ok(!(await page.$('#hx-ask')), `${tag}: a wallet coin has no Request`);
@@ -128,12 +129,15 @@ try {
     await page.fill('#hx-rcpt', 'sample.wei');
     await page.click('#hx-claim');
     await page.waitForSelector('#tp-claim-amt');
-    ok(await page.inputValue('#tp-claim-amt') === '3' && page.url().endsWith('action=claim'), `${tag}: TAC amount reaches the claim form`);
+    ok(await page.inputValue('#tp-claim-amt') === '3' && new URL(page.url()).pathname === '/link/', `${tag}: TAC amount reaches the claim form`);
     await page.fill('#tp-claim-pin', '123456');
     await page.click('#hx-address');
     ok(await page.inputValue('#hx-rcpt') === 'sample.wei', `${tag}: direct recipient restored`);
     await page.click('#hx-claim');
     ok(await page.inputValue('#tp-claim-pin') === '', `${tag}: PIN discarded on exit`);
+    await page.reload();
+    await page.waitForSelector('#tp-claim-amt');
+    ok(new URL(page.url()).pathname === '/link/', `${tag}: claim form survives a direct reload`);
     ok(!errors.length, `${tag}: no page errors${errors.length ? ': ' + errors.slice(0, 2).join(' | ') : ''}`);
     await ctx.close();
   }

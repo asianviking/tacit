@@ -388,7 +388,6 @@ function spxPage(write) {
 }
 // Keep the wallet, sheets and swap card on the same build as the landing page.
 function swapPage(write) {
-  const file = join(DAPP_DIR, 'swap', 'index.html');
   const want = readFileSync(WELD_HTML, 'utf8')
     .replace('<html lang="en">', '<html lang="en" data-page="swap">')
     .replace('rel="canonical" href="https://tacit.finance/"', 'rel="canonical" href="https://tacit.finance/swap/"')
@@ -397,9 +396,19 @@ function swapPage(write) {
     .replace('content="tacit defi"', 'content="tacit swap"')
     .replace(/<h1 id="hero-h">.*?<\/h1>/, '<h1 id="hero-h">Swap</h1>');
   if (!want.includes('id="hero-h">Swap</h1>') || !want.includes('html[data-page="swap"]')) throw new Error('Update swapPage for the new landing markup');
-  if (existsSync(file) && readFileSync(file, 'utf8') === want) return [];
-  if (write) writeFileSync(file, want);
-  return ['swap/index.html is out of date'];
+  const drift = [];
+  const pages = { swap: 'Swap', send: 'Send', request: 'Request', link: 'Send via link', shield: 'Shield', cross: 'Bridge' };
+  for (const [slug, title] of Object.entries(pages)) {
+    const file = join(DAPP_DIR, slug, 'index.html');
+    const page = want.replaceAll('https://tacit.finance/swap/"', `https://tacit.finance/${slug}/"`)
+      .replace('<title>tacit swap</title>', `<title>tacit ${title.toLowerCase()}</title>`)
+      .replace('content="tacit swap"', `content="tacit ${title.toLowerCase()}"`)
+      .replace('id="hero-h">Swap</h1>', `id="hero-h">${title}</h1>`);
+    if (existsSync(file) && readFileSync(file, 'utf8') === page) continue;
+    drift.push(`${slug}/index.html is out of date`);
+    if (write) { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, page); }
+  }
+  return drift;
 }
 function tradeAssetPages(write) {
   const drift = [];

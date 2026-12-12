@@ -215,9 +215,9 @@
       ["fast", "Fast bridge", "/fast/?in=tac", "TAC from Bitcoin in minutes, paid out by a provider for a fee; or be a provider."],
       ["notes", "Manage", "/tac/?v=notes&in=tac#bridge", "Your TAC notes on Bitcoin: merge, split, bridge them all; and everything getting ready or on the way."],
       ["vote", "Vote", "/govern/?in=tac", "Vote on proposals with your TAC, from Bitcoin, Ethereum or the Tacit chain. A vote moves nothing."]]],
-    "defi": ["Earn", "Farm with ETH or stake TAC.", [
-      ["farm", "Farm", "/farm/", "Pick a farm, put ETH in, earn TAC."],
-      ["stake", "Stake", "/tac/?v=stake#private", "Stake TAC on the Tacit chain: it earns a share of every payment, with no lock."]]],
+    "defi": ["Earn", "", [
+      ["farm", "Farm", "/farm/", "Deposit ETH into a liquidity pool and earn TAC."],
+      ["stake", "Stake", "/tac/?v=stake#private", "Stake TAC to earn a share of payment fees on the Tacit chain. Unstake anytime."]]],
     "payments": ["Pay", "Send to anyone, ask to be paid, or leave TAC for someone with no wallet yet.", [
       ["send", "Send", "/#/payments/send", ""],
       ["request", "Request", "/#/payments/request", ""],
@@ -363,7 +363,7 @@
       head.dataset.of = 'menu';
     } else {
       // a view with a fifth entry has no tab of its own (/fast/ is a way of the bridge): it lights the tab it names
-      const [name, line, views] = SEC[a[0]], note = views.find((v) => v[0] === a[1])?.[3] || '', lit = views.find((v) => v[0] === a[1])?.[4] || a[1], tabs = views.filter((v) => !v[4]);
+      const [name, line, views] = SEC[a[0]], active = views.find((v) => v[0] === a[1]), earn = a[0] === 'defi', note = earn ? '' : active?.[3] || '', lit = active?.[4] || a[1], tabs = views.filter((v) => !v[4]);
       if (head.dataset.of === a[0] && head.isConnected) {
         // another view of the same section, in the same document (or the head the build stamped): the head stays, so the tab pressed keeps focus
         // and nothing under it moves; only what differs changes
@@ -374,7 +374,7 @@
         if (n && n.textContent !== note) { n.textContent = note; if (!first && !calm()) n.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease' }); }
       } else {
         // (the vault's two views are its two sides: a tab marked data-side is turned by the page's own switch, vault/app.js, with no reload)
-        head.innerHTML = `<h1 tabindex="-1">${esc(name)}</h1><p>${esc(line)}</p>${tabs.length > 1 ? `<nav class="sh-t" aria-label="${esc(name)}"><i class="sh-i" aria-hidden="true"></i>${tabs.map(([k, label, href]) => `<a href="${esc(href)}" data-v="${k}"${a[0] === 'borrow' ? ` data-side="${k}"` : ''}${k === lit ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>` : ''}${views.length ? `<p class="sh-n">${esc(note)}</p>` : ''}`;
+        head.innerHTML = `<h1 tabindex="-1">${esc(earn ? active[1] : name)}</h1><p>${esc(earn ? active[3] : line)}</p>${tabs.length > 1 ? `<nav class="sh-t" aria-label="${esc(name)}"><i class="sh-i" aria-hidden="true"></i>${tabs.map(([k, label, href]) => `<a href="${esc(href)}" data-v="${k}"${a[0] === 'borrow' ? ` data-side="${k}"` : ''}${k === lit ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>` : ''}${!earn && views.length ? `<p class="sh-n">${esc(note)}</p>` : ''}`;
         head.dataset.of = a[0];
       }
     }

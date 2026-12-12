@@ -2598,6 +2598,22 @@ const walletStatusStep = (step, info, name) => {
 const walletStatusStart = (method) => method === 'eth' ? walletStatusStep('account')
   : [method === 'passkey' ? 'Waiting for your passkey' : method === 'local' ? 'Opening your wallet' : 'Waiting for your wallet',
     SIGN_FIRST[method] || 'Open your wallet to respond to the request.'];
+// Measure the natural destination without pinning a height after the transition.
+function transitionHeight(el, from, clip = false) {
+  const running = el.getAnimations?.().find(a => a.id === 'surface-height');
+  if (running) {
+    if (from) from = el.getBoundingClientRect().height;
+    running.cancel();
+  }
+  const to = el.getBoundingClientRect().height;
+  if (from && to && Math.abs(to - from) >= 1 && el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const frame = height => ({ blockSize: `${height}px`, ...(clip ? { overflow: 'clip' } : {}) });
+    el.animate([frame(from), frame(to)], {
+      id: 'surface-height', duration: 180, easing: getComputedStyle(el).getPropertyValue('--ease').trim(),
+    });
+  }
+  return to;
+}
 function animateWalletState(el, direction = 0) {
   if (!el?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   for (const animation of el.getAnimations()) if (animation.id === 'wallet-state') animation.cancel();
@@ -2654,9 +2670,7 @@ function wireSignIn(root, id, after) {
     };
     const setView = (view, focus, direction = 1) => {
       if (signing) return;
-      const resize = dialog.open && dialog.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const from = resize ? dialog.getBoundingClientRect().height : 0;
-      dialog.getAnimations?.().find((animation) => animation.id === 'wallet-height')?.cancel();
+      const from = dialog.open ? dialog.getBoundingClientRect().height : 0;
       for (const panel of views) panel.hidden = panel !== view;
       status.replaceChildren();
       clearProviderBadge();
@@ -2667,13 +2681,7 @@ function wireSignIn(root, id, after) {
         syncImport();
       }
       paintView();
-      if (from) {
-        const to = dialog.getBoundingClientRect().height;
-        if (Math.abs(to - from) >= 1) dialog.animate(
-          [{ blockSize: `${from}px` }, { blockSize: `${to}px` }],
-          { id: 'wallet-height', duration: 180, easing: getComputedStyle(dialog).getPropertyValue('--ease').trim() },
-        );
-      }
+      transitionHeight(dialog, from);
       focus.focus({ preventScroll: true });
       animateWalletState(view, direction);
     };
@@ -3597,7 +3605,7 @@ if ('ResizeObserver' in window) {
   fit.observe(walletSheetContent);
 }
 walletSheetDialog.addEventListener('close', () => {
-  walletSheetDialog.getAnimations?.().find((animation) => animation.id === 'wallet-height')?.cancel();
+  walletSheetDialog.getAnimations?.().find((animation) => animation.id === 'surface-height')?.cancel();
   const key = $('#ws-entry #ws-hex');
   if (key) clearField(key);
 });
@@ -15256,8 +15264,7 @@ function hxPromoShrink() {
   const go = () => {
     if (!root.dataset.hxFirst) return;
     const held = hx.offsetHeight; delete root.dataset.hxFirst;
-    const own = hx.offsetHeight;
-    if (held > own && !matchMedia('(prefers-reduced-motion: reduce)').matches) hx.animate([{ minHeight: `${held}px` }, { minHeight: `${own}px` }], { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    transitionHeight(hx, held, true);
   };
   if (hx.getBoundingClientRect().bottom > 0 || !('IntersectionObserver' in window)) return go();
   new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }).observe(hx);
@@ -16654,6 +16661,20 @@ if (!SWAP_PAGE || hxTabKey() === 'swap') hxAskFromUrl();
 hxPromoStart();
 hxHomeInit();
 paintHx();
+// Observe the natural content, never the animated frame. This also catches
+// delayed form mounts and quote details without restarting on each frame.
+if (ACTION_TABS && window.ResizeObserver && $('#hx-body')) {
+  const card = $('#hx');
+  let width, height, interacted = false;
+  const enable = () => { interacted = true; };
+  for (const event of ['pointerdown', 'keydown', 'click']) card.addEventListener(event, enable, { once: true, capture: true });
+  new ResizeObserver(([entry]) => {
+    const nextWidth = entry.contentRect.width;
+    const resize = interacted && nextWidth && nextWidth === width && !document.hidden;
+    height = transitionHeight(card, resize ? height : 0, true);
+    width = nextWidth;
+  }).observe($('#hx-body'));
+}
 paintHints();
 if (!TACP.on) refreshTape();
 loadTacPrice().catch(() => {});

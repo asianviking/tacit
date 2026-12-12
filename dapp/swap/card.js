@@ -844,7 +844,12 @@ function paintNudge() {
 }
 function paintMode() {
   const k = kindOf(S.pay, S.get), slips = (k && k !== 'private' && !(k === 'pout' && isEth(S.get))) || (exiting() && S.pay !== S.get);
-  ROOT.classList.toggle('btc', S.btc); if ($('#btc')) $('#btc').hidden = !S.btc; $('.sw-foot').hidden = !slips;
+  ROOT.classList.toggle('btc', S.btc); if ($('#btc')) $('#btc').hidden = !S.btc;
+  const settings = $('.sw-settings');
+  if (settings) {
+    settings.hidden = !slips || S.btc || S.atomic || !!ATOM.waitP || !!FLOW || !!moveOf();
+    if (settings.hidden) settings.open = false;
+  } else $('.sw-foot').hidden = !slips;
   ROOT.classList.toggle('atom', S.atomic); if ($('#atomic')) $('#atomic').hidden = !S.atomic;
   ROOT.classList.toggle('lane-wait', !!ATOM.waitP);
   ROOT.querySelectorAll('.mode [data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === 'bitcoin' ? S.btc : b.dataset.mode === 'atomic' ? S.atomic : !S.btc && !S.atomic)));
@@ -1008,6 +1013,10 @@ function quotePaint() {
     if (laterOn(kind)) { }
     else if (!r.priv || (r.pout && !isEth(S.get))) lines.push(['At least', `${tidy(amtFmt(one ? one.wrap : r.min ?? (r.out * BigInt(10000 - S.slip)) / 10000n, get.dec))} ${get.sym}`]);
     else if (r.priv && !r.pout) lines.push(['At least', `${tidy(amtFmt(poolFloor(r.out / scOf(S.get), S.slip, poolNet(q)) * scOf(S.get), get.dec))} ${get.sym}`]);
+    if (H.settings && (q.pools?.length || !$('.sw-settings').hidden)) {
+      const tolerance = r.priv && q.pools?.length ? Math.max(S.slip, poolSlipBps(poolNet(q))) : S.slip;
+      lines.push(['Slippage tolerance', slipLabel(tolerance)]);
+    }
     if (r.sell?.rest > 0n) lines.push(['Plus', `about ${tidy(amtFmt(r.sell.rest, 18))} WETH`]);
     if (one?.back > 0n) lines.push(['Back to wallet', `about ${tidy(amtFmt(one.back, get.dec))} ${get.sym}, public`, '', `Exactly the “At least” amount goes into the pool as your private note. What the swap pays above it comes back to your wallet in the same transaction, not private, and so does any ETH it does not spend.`]);
     const routed = r.agg || r.sv ? (q.rows || []).length < 2 : r.any?.hop || r.sell || r.buy || r.pin || r.zap || r.via || r.hop;
@@ -2208,7 +2217,7 @@ function paintExit() {
   if (r) {
     const inAmt = Number(q.wei) / 10 ** pay.dec, outAmt = Number(r.out) / 10 ** get.dec, dest = exitDest();
     if (S.pay !== S.get && inAmt > 0 && outAmt > 0) lines.push(['Price', (outAmt >= inAmt) !== !!S.pxFlip ? `1 ${pay.sym} = ${sig(outAmt / inAmt)} ${get.sym}` : `1 ${get.sym} = ${sig(inAmt / outAmt)} ${pay.sym}`, '', '', null, 'px-flip']);
-    if (S.pay !== S.get) { lines.push(['At least', `${tidy(amtFmt(r.min, get.dec))} ${get.sym}`]); lines.push(['Route', routeCell(r.name, r)]); }
+    if (S.pay !== S.get) { lines.push(['At least', `${tidy(amtFmt(r.min, get.dec))} ${get.sym}`]); if (H.settings) lines.push(['Slippage tolerance', slipLabel(S.slip)]); lines.push(['Route', routeCell(r.name, r)]); }
     lines.push(['Chain sees', exitOf()?.wallet ? `your ${tidy(amtFmt(q.wei, pay.dec))} ${pay.sym} swapped into a pool deposit, not whose it is` : intoPool() ? `a swap into a pool deposit, not whose it is` : htmlVal(`${esc(get.sym)} to ${dest ? whoH(dest) : 'the address'}, not from whom`)]);
     if (q.arrives != null && q.arrives > 0n) lines.push(['Arrives', `about ${tidy(amtFmt(q.arrives, get.dec))} ${get.sym}, private`, '', 'A little under the least above, less the relay’s fee of that pool for completing the deposit']);
     const fu = q.fee != null ? usdOf(S.pay, q.fee) : null;
@@ -3083,7 +3092,18 @@ function setFlow(f) {
   S.amt = fitAmt(S.amt);
   S.q = null; S.mq = null; changed(); paint(); requote(true);
 }
-function slipPaint() { $('#slip').innerHTML = [10, 50, 100, 300].map((b) => `<button type="button" data-slip="${b}" aria-pressed="${S.slip === b}">${b / 100}%</button>`).join(''); }
+const slipLabel = bps => `${bps / 100}%`;
+function slipPaint() {
+  const slip = $('#slip');
+  if (!slip.childElementCount) slip.innerHTML = [10, 50, 100, 300].map(b => `<button type="button" data-slip="${b}">${slipLabel(b)}</button>`).join('');
+  for (const button of slip.children) button.setAttribute('aria-pressed', String(Number(button.dataset.slip) === S.slip));
+  const gear = $('.sw-settings summary');
+  if (gear) {
+    gear.toggleAttribute('data-custom', S.slip !== 50);
+    gear.title = `Swap settings · Slippage tolerance ${slipLabel(S.slip)}`;
+    gear.setAttribute('aria-label', gear.title);
+  }
+}
 const farmsSoon = () => { if (!S.farms) readFarms().then(() => { if ((S.inP || S.outP) && S.q?.pools) paintQuote(); }, () => {}); };
 let lane = null, laneP = null, POOLASK = false;
 const pageWallet = () => (W.account && W.prov && !W.prov.isWalletConnect ? { uuid: W.uuid, address: W.account } : null);
@@ -3177,7 +3197,18 @@ function arrows(box, attr) {
 
 const side = (s) => `<span class="where" id="${s}-at"></span>`;
 const CP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-const markup = (o) => `<p class="sr" id="sw-live" role="status" aria-live="polite"></p>
+const markup = (o) => `${o.settings ? `<details class="sw-settings" hidden>
+    <summary aria-label="Swap settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 2h4l.6 2.5 2 .95 2.35-.95 2 3.45-1.9 1.8v4.5l1.9 1.8-2 3.45-2.35-.95-2 .95L14 22h-4l-.6-2.5-2-.95-2.35.95-2-3.45 1.9-1.8v-4.5l-1.9-1.8 2-3.45 2.35.95 2-.95Z"/><circle cx="12" cy="12" r="3.5"/>
+    </svg></summary>
+    <div class="sw-options">
+      <strong>Swap settings</strong>
+      <details class="slip-help"><summary>Slippage tolerance <span aria-hidden="true">ⓘ</span></summary>
+        <p>How far the price can move against you before the swap stops. Private pools can use a higher tolerance. Check the quote before confirming.</p>
+      </details>
+      <div class="slip" id="slip" role="group" aria-label="Slippage tolerance"></div>
+    </div>
+  </details>` : ''}<p class="sr" id="sw-live" role="status" aria-live="polite"></p>
   ${o.lane === false ? '' : `<div class="mode" role="radiogroup" aria-label="Chain">
     <button type="button" role="radio" data-mode="wallet" aria-checked="true"><svg class="tk" aria-hidden="true"><use href="#c-eth"/></svg>Ethereum</button>
     <button type="button" role="radio" data-mode="bitcoin" aria-checked="false" aria-label="On Bitcoin" title="On Bitcoin"><svg class="tk" aria-hidden="true"><use href="#c-btc"/></svg></button>
@@ -3207,12 +3238,25 @@ const markup = (o) => `<p class="sr" id="sw-live" role="status" aria-live="polit
     ${o.moves ? '<div class="mv-st" id="mv-st"></div><p class="flow-tip" id="flow-tip" hidden></p>' : ''}
     ${o.moves ? `<button class="cp" id="copy" type="button" title="Copy link" aria-label="Copy link" hidden>${CP_ICON}</button>` : ''}
   </div>
-  <div class="sw-foot"><span>Slippage</span><span class="slip" id="slip" role="group" aria-label="Slippage"></span></div>
+  ${o.settings ? '' : `<div class="sw-foot"><span>Slippage</span><span class="slip" id="slip" role="group" aria-label="Slippage"></span></div>`}
   <div class="steps" id="steps" hidden></div>
   ${o.recent === false ? '' : '<details class="recent" id="recent" hidden><summary>Recent swaps</summary><ol id="recent-l"></ol></details>'}
   <div class="pk" id="pk" hidden></div>`;
 
 function wire() {
+  const settings = $('.sw-settings');
+  if (settings) {
+    const dismiss = e => { if (settings.open && !settings.contains(e.target)) settings.open = false; };
+    document.addEventListener('pointerdown', dismiss, true);
+    document.addEventListener('focusin', dismiss);
+    settings.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && settings.open) {
+        e.stopPropagation();
+        settings.open = false;
+        settings.querySelector('summary').focus();
+      }
+    });
+  }
   $('#later').addEventListener('click', (e) => {
     const via = e.target.closest('[data-via]');
     if (via && !via.disabled) { LATER.via = via.dataset.via; paint(); return; }

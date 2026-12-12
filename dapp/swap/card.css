@@ -617,3 +617,18 @@ html:not([data-page="spx"]) {
   & .swc .act > .q { grid-column: 2; text-align: center; }
   & .swc .act > .cp, & .swc .act > #hx-copy.cp { grid-column: 3; justify-self: end; }
 }
+
+/* On the standalone card the gear shares the tab row, outside its tablist. */
+#hx:has(.sw-settings:not([hidden])) .hx-h { margin-right: 58px; }
+.swc .sw-settings { position: absolute; top: 12px; right: 10px; z-index: 8; margin: 0; padding: 0; border: 0; }
+.swc .sw-settings summary { list-style: none; cursor: pointer; color: var(--mute); }
+.swc .sw-settings summary::-webkit-details-marker { display: none; }
+.swc .sw-settings > summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; }
+.swc .sw-settings > summary[data-custom]::after { content: ''; position: absolute; top: 6px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+.swc .sw-settings[open] > summary, .swc .sw-settings summary:hover { color: var(--ink); }
+.swc .sw-settings[open] > summary { background: var(--field); }
+.swc .sw-options { position: absolute; top: 46px; right: 0; width: min(276px, calc(100vw - 64px)); box-sizing: border-box; padding: 16px; border: 1px solid var(--hair-2); border-radius: 16px; background: var(--card); box-shadow: var(--float); text-align: left; color: var(--ink); font: 14px/1.4 var(--sans); }
+.swc .slip-help { margin: 12px 0 8px; font-size: 13px; }
+.swc .slip-help p { margin: 6px 0; color: var(--mute); }
+.swc .sw-options .slip { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--field); padding: 3px; border-radius: 12px; }
+.swc .sw-options .slip button { padding: 0; min-height: 36px; border-radius: 9px; }

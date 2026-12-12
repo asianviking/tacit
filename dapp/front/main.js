@@ -16040,7 +16040,22 @@ function hxPickTab(k, focusIt) {
   if (HX.via && hxTabKey() === k) { hxSetTab(hxHeadKey()); paintHx(); return; }
   if (hxTabKey() !== k) hxPromoLeave();
   if (hxTabKey() === k || ((k === 'bridge' || k === 'borrow') && HX.tab === k)) return;
-  if (HX.tab === 'swap' && ['shield', 'swap', 'withdraw'].includes(k) && SWC.card?.busy) return; hxKeepAmt(() => { hxSetTab(k); HX.q = null; }); paintHx(); if (focusIt) $(`[data-hxm="${k}"]`)?.focus();
+  if (HX.tab === 'swap' && ['shield', 'swap', 'withdraw'].includes(k) && SWC.card?.busy) return;
+  // paintHx may replace the entire strip. Start at the current visual position even mid-slide.
+  const slide = ACTION_TABS && !focusIt && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = slide ? $('#hx-body .hx-plate')?.getBoundingClientRect().left : undefined;
+  hxKeepAmt(() => { hxSetTab(k); HX.q = null; });
+  paintHx();
+  if (focusIt) $(`[data-hxm="${k}"]`)?.focus();
+  const plate = ACTION_TABS && $('#hx-body .hx-plate');
+  if (!plate?.animate) return;
+  for (const animation of plate.getAnimations()) animation.cancel();
+  if (start == null) return;
+  const dx = start - plate.getBoundingClientRect().left;
+  if (Math.abs(dx) < 1) return;
+  const easing = 'cubic-bezier(.23, 1, .32, 1)';
+  plate.animate([{ translate: `${dx}px` }, { translate: '0px' }], { duration: 210, easing });
+  $('#hx-panel')?.animate([{ opacity: .75 }, { opacity: 1 }], { duration: 140, easing });
 }
 
 function paintHx() {
@@ -16055,7 +16070,7 @@ function paintHx() {
   const dot = (k) => ((k === 'borrow' || k === 'more') && due ? html` data-due aria-description="A step of your lock waits for you"` : (k === 'bridge' || k === 'more') && brDue ? html` data-due aria-description="A bridge waits for you"` : '');
   const hk = hxHeadKey(), tk = hxTabKey();
   const tab = ([k, label]) => html`<button type="button" role="tab" id="hx-tab-${k}" aria-controls="hx-panel" data-hxm="${k}" aria-selected="${tk === k}" tabindex="${tk === k ? 0 : -1}"${dot(k)}${SPXP && k === 'swap' && !spxPooled() ? html` data-off aria-disabled="true" title="Opens once a tETH / SPX pool is live"` : ''}><span class="w">${hxTabWord(k, label)}</span></button>`;
-  const head = html`<div class="hx-h" role="tablist" aria-label="What to do" style="${hxHeadVars(HX_HEAD.findIndex(([k]) => k === tk)).map(([p, v]) => `${p}: ${v}`).join('; ')}; --n: ${HX_HEAD.length}; --cols: ${HX_HEAD_W.map((w) => `${w}fr`).join(' ')}">${HX_HEAD.map(tab)}</div>`;
+  const head = html`<div class="hx-h" role="tablist" aria-label="What to do" style="${hxHeadVars(HX_HEAD.findIndex(([k]) => k === tk)).map(([p, v]) => `${p}: ${v}`).join('; ')}; --n: ${HX_HEAD.length}; --cols: ${HX_HEAD_W.map((w) => `${w}fr`).join(' ')}">${ACTION_TABS ? html`<span class="hx-plate" aria-hidden="true"></span>` : ''}${HX_HEAD.map(tab)}</div>`;
   const more = hk === 'more' && !ACTION_TABS && !SPXP ? html`<div class="hx-mode hx-more" role="tablist" aria-label="Bridge or borrow">${HX_MORE.map(([k, t]) => html`<button type="button" role="tab" id="hx-tab-${k}" aria-controls="hx-panel" data-hxm="${k}" aria-selected="${String(HX.tab === k)}" tabindex="${HX.tab === k ? 0 : -1}"${dot(k)}>${t}</button>`)}</div>` : '';
   const coin = (id, label, groups, cur) => {
     const all = groups.flatMap(([, l]) => l), [k0, u, ic] = all.find(([x]) => x === cur) || all[0];

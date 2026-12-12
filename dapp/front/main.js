@@ -10904,7 +10904,7 @@ const HXM = { key: null, cb: null, amt: '', all: '' };
 const HX_TABS = [['swap', 'Swap'], ['bridge', 'Bridge'], ['send', 'Send'], ['earn', 'Earn'], ['borrow', 'Borrow']];
 const SWAP_PAGE = document.documentElement.dataset.page === 'swap';
 const HX_HEAD = SWAP_PAGE ? [['swap', 'Swap'], ['send', 'Send'], ['bridge', 'Bridge'], ['shield', 'Shield']] : [['shield', 'Shield'], ['swap', 'Swap'], ['send', 'Send'], ['earn', 'Earn'], ['more', 'More']];
-const HX_HEAD_W = [110, 91, 87, 88, 88];
+const HX_HEAD_W = SWAP_PAGE ? HX_HEAD.map(() => 1) : [110, 91, 87, 88, 88];
 const hxHeadVars = (i) => {
   const all = HX_HEAD_W.reduce((a, b) => a + b, 0), w = HX_HEAD_W[i] ?? 0, before = HX_HEAD_W.slice(0, Math.max(i, 0)).reduce((a, b) => a + b, 0);
   return [['--i', i], ['--bl', i < 0 ? -.2 : ((before + w * .3) / all).toFixed(4)], ['--bw', i < 0 ? .08 : (w * .4 / all).toFixed(4)]];

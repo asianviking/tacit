@@ -349,11 +349,13 @@
     if (alias) return forward(alias);
     const a = at();
     if (!home(a, nav)) return;
-    const earning = a?.[0] === 'defi';
-    document.querySelector('.sn-earn summary')?.classList.toggle('here', earning);
-    for (const link of document.querySelectorAll('.sn-earn:not(.sn-pay) .sn-earn-links a')) {
-      if (earning && link.getAttribute('href') === SEC.defi[2].find(([id]) => id === a[1])?.[2]) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
+    if (!/^\/(shield|swap|cross|send|link|request)\/?$/.test(location.pathname)) {
+      const href = a?.[0] === 'defi' ? SEC.defi[2].find(([id]) => id === a[1])?.[2] : null;
+      document.querySelector('.sn-earn summary')?.classList.toggle('here', !!href);
+      for (const link of document.querySelectorAll('.sn-earn:not(.sn-pay) a')) {
+        if (link.getAttribute('href') === href) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
     }
     const key = a ? a.join('/') : '';
     if (key === shown) return;

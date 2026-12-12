@@ -43,6 +43,7 @@ const G = {
   face: '<path d="M6 20V10a6 6 0 0 1 12 0v10l-2-2-2 2-2-2-2 2-2-2z"/><path d="M9.5 11.5h1M13.5 11.5h1"/>',
   portfolio: '<path d="M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/><path d="M16 14h.01"/>',
   payments: '<path d="M4 12h14"/><path d="M13 6l6 6-6 6"/>',
+  shield: '<path d="M12 3 4.5 6v5c0 4.8 3.2 8.2 7.5 10 4.3-1.8 7.5-5.2 7.5-10V6z"/>',
   swap: '<path d="M7 7h10l-3-3"/><path d="M17 17H7l3 3"/>',
   chains: '<path d="M9 12h6"/><path d="M7 8a4 4 0 0 0 0 8"/><path d="M17 8a4 4 0 0 1 0 8"/>',
   tasks: '<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
@@ -66,15 +67,18 @@ const G = {
 const FILLED = new Set(['github', 'x', 'llama', 'discord', 'ethbeat']);
 const svg = (k) => `<svg viewBox="0 0 24 24"${FILLED.has(k) ? ' class="fill"' : ''} aria-hidden="true">${G[k]}</svg>`;
 
-const MAIN = [['portfolio', '/#portfolio', 'Portfolio'], ['tac', '/trade/tac/?src=menu', '$TAC'], ['swap', '/swap', 'Swap'], ['payments', '/send', 'Pay'], ['chains', '/#/chains', 'Bridge'], ['borrow', '/vault/', 'Borrow'], ['rewards', '/rewards/', 'Rewards']];
-// the menu in three short groups, each under its name; every way between the chains (the Bridge page, BTC ⇄ ETH) is the Bridge section's
+const primary = [['portfolio', '/#portfolio', 'Portfolio'], ['tac', '/trade/tac/?src=menu', '$TAC']];
+const actions = [['shield', '/shield', 'Shield'], ['swap', '/swap', 'Swap']];
+const pay = ['payments', '/send', 'Pay'];
+const bridge = ['chains', '/#/chains', 'Bridge'];
+const borrow = ['borrow', '/vault/', 'Borrow'];
+const rewards = ['rewards', '/rewards/', 'Rewards'];
 const MORE = [
   ['Yours', [['assets', '/assets/', 'Assets'], ['chain', '/tac/', 'Tacit chain'], ['pay', '/pay/', 'Pay pool']]],
   ['Make', [['etch', '/etch/', 'Etch'], ['shop', '/shop/', 'Shop'], ['face', '/face/', 'FACE']]],
   ['Help build', [['prove', '/prove/', 'Prove'], ['tasks', '/tasks/', 'Tasks'], ['praxis', '/praxis/', 'Praxis'], ['govern', '/govern/', 'Govern'], ['crowd', '/crowd/', 'Crowd']]],
 ];
 const MORE_ALL = MORE.flatMap(([, l]) => l);
-const BAR = 4;   // how many of the sections the phone's bar holds before More; the rest are first in the menu there
 
 const here = (key, k) => (key === k ? ' aria-current="page"' : '');
 
@@ -85,14 +89,14 @@ export function navHtml(key) {
         ${links.map(([href, label]) => `<a href="${href}">${label}</a>`).join('\n        ')}
       </div>
     </details>`;
-  const earn = dropdown('Earn', 'trade', [['/farm/', 'Farm'], ['/tac/?v=stake#private', 'Stake']]);
+  const defi = [...actions.map(link => link.slice(1)), ['/farm/', 'Farm'], ['/tac/?v=stake#private', 'Stake']];
   const payments = [['/request', 'Request'], ['/link', 'Send via link']];
-  const main = MAIN.map(([k, href, name]) => {
+  const main = [...primary, ['defi'], pay, bridge, borrow, rewards].map(([k, href, name]) => {
+    if (k === 'defi') return dropdown('DeFi', 'trade', defi);
     if (k === 'payments') return dropdown(name, k, [[href, 'Send'], ...payments]);
-    const link = `<a href="${href}" title="${name}"${here(key, k)}>${svg(k)}<span>${name}</span></a>`;
-    return k === 'swap' ? link + '\n    ' + earn : link;
+    return `<a href="${href}" title="${name}"${here(key, k)}>${svg(k)}<span>${name}</span></a>`;
   }).join('\n    ');
-  const phone = [...payments.map(link => ['payments', ...link]), ...MAIN.slice(BAR)].map(([k, href, name]) => `<a class="pr" href="${href}"${here(key, k)}>${svg(k)}${name}</a>`).join('\n      ');
+  const phone = [...payments.map(link => ['payments', ...link]), bridge, borrow, rewards].map(([k, href, name]) => `<a class="pr" href="${href}"${here(key, k)}>${svg(k)}${name}</a>`).join('\n      ');
   const more = MORE.map(([g, l]) => `<p class="smg">${g}</p>\n      ${l.map(([k, href, name]) => `<a href="${href}"${here(key, k)}>${svg(k)}${name}</a>`).join('\n      ')}`).join('\n      ');
   const inMenu = MORE_ALL.some(([k]) => k === key);
   return `<nav class="sn" aria-label="Sections">
@@ -125,8 +129,8 @@ const OUT = [
   ['discord', 'Tacit Discord community', 'https://discord.gg/VxYx9XSBrM'],
 ];
 export function barHtml(key) {
-  const tabs = MAIN.slice(0, BAR).map(([k, href, name]) => `<a href="${href}"${here(key, k)}>${svg(k)}<span>${name}</span></a>`).join('\n  ');
-  const rest = key === 'defi' || MAIN.slice(BAR).some(([k]) => k === key) || MORE_ALL.some(([k]) => k === key);
+  const tabs = [...primary, ...actions, pay].map(([k, href, name]) => `<a href="${href}"${here(key, k)}>${svg(k)}<span>${name}</span></a>`).join('\n  ');
+  const rest = ['defi', 'chains', 'borrow', 'rewards'].includes(key) || MORE_ALL.some(([k]) => k === key);
   return `<nav class="bn" aria-label="Sections">
   ${tabs}
   <a href="/#/menu"${rest ? ' aria-current="page"' : ''}>${svg('more')}<span>More</span></a>

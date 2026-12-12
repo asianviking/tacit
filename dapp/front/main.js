@@ -15471,6 +15471,19 @@ function hxEthSwap() {
   SWC.card.load(btc ? new URLSearchParams(HX_SWQ0) : kept);
 }
 function swcAsk() { if (SWC.ask && SWC.card?.busy) SWC.ask = null; else if (SWC.ask && SWC.card?.load(SWC.ask)) SWC.ask = null; }
+// The same card also runs in section views and the mobile wallet dialog.
+function homeSwapPreview() {
+  return location.pathname === '/' && !document.documentElement.dataset.sec &&
+    !PFP.on && !TACP.on && !transactionDialog.contains($('#hx')) && HX.tab === 'swap' && !HX.flow;
+}
+function openSwapApp() {
+  if (!SWC.card || !homeSwapPreview()) return;
+  const p = SWC.card.params();
+  // The card omits its default symbols. Name both so a saved pair cannot override them.
+  if (!p.has('from')) p.set('from', 'ETH');
+  if (!p.has('to')) p.set('to', 'TAC');
+  location.assign('/swap/?' + p);
+}
 function hxSwap() {
   const put = () => { const s = $('#hx-swap'); if (s && s !== SWC.el) { s.replaceWith(SWC.el); SWC.card?.requote?.(); } swcFlow(); swcAsk(); hxLeadPaint(); };
   if (SWC.el) return put();
@@ -15479,6 +15492,12 @@ function hxSwap() {
     if (!SWC.el) {
       SWC.el = Object.assign(document.createElement('div'), { id: 'hx-swap', className: 'hx-swap' });
       for (const ev of ['pointerdown', 'keydown']) SWC.el.addEventListener(ev, () => { SWC.touched = true; }, { once: true });
+      SWC.el.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || !e.target.matches('#amt, #a-amt') || !homeSwapPreview()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openSwapApp();
+      }, true);
       SWC.card = m.mountSwapCard(SWC.el, {
         wallet: swcWallet, W: swcW, copy: (t, d) => copy(t, d), connect: (o) => (o?.key ? hxSignIn() : connect({ key: false }).catch((e) => { if (e?.code !== 4001 && !/cancel/i.test(e?.message || '')) toast(errText(e), true); })), getUx, recent: false, moves: hxMoves,
         points: (act, eth) => { hxWantPoints(); const p = hxPts(act, eth); return p ? { pts: p.pts, floor: !p.known, why: p.why } : null; },
@@ -15584,6 +15603,7 @@ function hxHomeTitle() {
   if (title.textContent !== label) title.textContent = label;
   homeTransactionBack.hidden = !homeLauncher.hidden || !transactionDialog.hasAttribute('data-home-more');
   const panel = $('#hx-panel');
+  panel?.classList.toggle('swap-preview', homeSwapPreview());
   if (transactionDialog.contains(panel)) {
     panel.removeAttribute('role');
     panel.removeAttribute('aria-labelledby');
@@ -15766,6 +15786,7 @@ function paintHomePrices(v = TPX.v) {
 function hxHomePaint() {
   if (!HMH.home) return;
   const depositRow = $('#mh-deposits');
+  $('#hx-panel')?.classList.toggle('swap-preview', homeSwapPreview());
   const on = hxHomeOn(), was = !HMH.home.hidden;
   const pub = S.key?.pubHex ?? null;
   if (pub !== HMH.balancePub) {
@@ -15940,7 +15961,7 @@ function paintHx() {
     <p class="q" id="hx-alt" hidden></p>`;
   let body;
   if (m === 'swap') {
-    body = html`${SPXP || true ? '' : html`<p class="hx-btcl"><a href="/swap/#pool" data-btcpool><svg class="tk" aria-hidden="true"><use href="#tk-teth"/></svg><svg class="tk" aria-hidden="true"><use href="#tk-tac"/></svg>tETH and TAC on Bitcoin: swap or add liquidity <span aria-hidden="true">→</span></a></p>`}<div class="hx-swap" id="hx-swap"></div>`;
+    body = html`${SPXP || true ? '' : html`<p class="hx-btcl"><a href="/swap/#pool" data-btcpool><svg class="tk" aria-hidden="true"><use href="#tk-teth"/></svg><svg class="tk" aria-hidden="true"><use href="#tk-tac"/></svg>tETH and TAC on Bitcoin: swap or add liquidity <span aria-hidden="true">→</span></a></p>`}<div class="hx-swap" id="hx-swap"></div><button type="button" class="go" id="swap-start">Get started</button>`;
   } else if (m === 'bridge') {
     const viaK = HX.via && !SPXP ? hxViaKey() : null, all = hxGroups('bridge');
     const groups = viaK === 'shield' ? [...all.filter(([, , p]) => p === 'bitcoin'), ['Wallet', HX_VIA_WALLET.filter((k) => HX_SH[k]).map((k) => [k, HX_SH[k].u, HX_SH[k].ic, 6, HX_SH[k].name]), 'wallet']]
@@ -16020,6 +16041,7 @@ function paintHx() {
     c.onclick = (e) => { e.preventDefault(); hxPick($('#' + c.dataset.pk), c, e.detail > 0); };
     c.onkeydown = (e) => { if (['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); hxPick($('#' + c.dataset.pk), c); } };
   }
+  $('#swap-start', el)?.addEventListener('click', openSwapApp);
   for (const b of $$('[data-hxm]', el)) b.onclick = () => hxPickTab(b.dataset.hxm);
   for (const b of $$('[data-hxm="send"]', el)) for (const ev of ['pointerenter', 'pointerdown', 'focus']) b.addEventListener(ev, hxWarm, { once: true });
   for (const b of $$('[data-hxm="swap"], [data-hxm="shield"]', el)) for (const ev of ['pointerenter', 'pointerdown', 'focus']) b.addEventListener(ev, hxActionWarm, { once: true });
@@ -16454,6 +16476,7 @@ function hxSync() {
   if (HX.tab === 'bridge' && (hxHeldBr() !== HX.heldBr || HX.qPub !== (S.key?.pubHex || ''))) hxQuoteSoon();
 }
 hxRecall();
+if (location.pathname === '/' && !location.hash && !S.key) hxSetTab('swap');
 if (SWAP_PAGE) {
   const action = new URLSearchParams(location.search).get('action');
   hxSetTab(HX_HEAD.some(([key]) => key === action) ? action : 'swap');

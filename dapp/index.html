@@ -36,7 +36,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <!-- preload-roots: /front/main.js /storage-fallback.js /vendor/tacit-deps.min.js /prf-wallet.js /tacit-wallet-known.js /tab-key.js /tacit-address.js /bip352.js /evm-wallet.js /walletconnect.js /evm-account.js /evm-tx.js /tac-airdrop.js /evm-trade-venues.js /confidential-payout.js /address-id.js /address-view.js /wallet-balances.js /portfolio.js /trade/farm-read.js /bridge-all.js /lp-zap.js /lockmint-auto.js /auto-claim.js /farm-ops.js /relay-outcome.js /btc-borrow.js /bridge-out.js /bridge/track.js /bridge/runtime.js /bridge-in.js /bridge-tick.js /tacit-session.js /activity.js /pool-hint.js /own-node.js /swap/card.js /rescan-gate.js /pub-address.js | /weld/stats/read.js /tacit-chain-config.js | /confidential-pool-ux.js /confidential-deployments.js -->
 <!-- preload:begin -->
-<link rel="modulepreload" href="/front/main.js?cb=63293631">
+<link rel="modulepreload" href="/front/main.js?cb=76e3aac8">
 <link rel="modulepreload" href="/storage-fallback.js">
 <link rel="modulepreload" href="/own-node.js?cb=ed1de110">
 <link rel="modulepreload" href="/eth-nodes.js">
@@ -473,6 +473,7 @@ html[data-sec="payments/links"] #tp-claim-go.btn.ghost { color: var(--card); bac
 .proof [data-nums] { display: grid; gap: 6px; font-size: 12px; }
 .proof [data-nums][hidden] { display: none; }
 .proof b { font: 400 44px/1 var(--serif); letter-spacing: -.01em; color: var(--ink); }
+.proof [data-num="tx"] .digit { display: inline-block; width: .41em; text-align: center; }
 .proof b small { margin-left: 6px; font: 12px var(--mono); letter-spacing: 0; color: var(--mute); }
 @media (hover: hover) { .proof:hover [data-nums] { color: var(--ink); } }
 .proof-f { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 22px; }
@@ -3539,6 +3540,6 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
 
 <div class="toasts" id="toast-container" popover="manual"></div>
 
-<script type="module" src="/front/main.js?cb=63293631"></script>
+<script type="module" src="/front/main.js?cb=76e3aac8"></script>
 </body>
 </html>

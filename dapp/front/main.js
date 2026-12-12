@@ -195,6 +195,25 @@ const NFC = new Map(), DTFC = new Map();
 const nfmt = (o) => { const k = JSON.stringify(o); let f = NFC.get(k); if (!f) NFC.set(k, f = new Intl.NumberFormat('en-US', o)); return f; };
 const dfmt = (d, o) => { if (Number.isNaN(d.getTime())) return 'Invalid Date'; const k = JSON.stringify(o); let f = DTFC.get(k); if (!f) DTFC.set(k, f = new Intl.DateTimeFormat('en-GB', o)); return f.format(d); };
 function runCount(el) {
+  // Keep the final digit and separator positions throughout the count-up.
+  if (el.dataset.num === 'tx') {
+    const slots = [...el.children];
+    const target = Number(el.textContent.replace(/,/g, ''));
+    if (!slots.length || !(target > 0)) return;
+    const start = performance.now();
+    const tick = t => {
+      if (!slots[0].isConnected) return;
+      const k = Math.max(0, Math.min(1, (t - start) / 900));
+      const digits = Math.round(target * (1 - (1 - k) ** 3)).toLocaleString('en-US').padStart(slots.length);
+      slots.forEach((slot, i) => {
+        slot.style.visibility = digits[i] === ' ' ? 'hidden' : '';
+        if (digits[i] !== ' ') slot.textContent = digits[i];
+      });
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    return;
+  }
   const node = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (/\d/.test(n.nodeValue) && !n.parentElement.closest('small, .boost') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) }).nextNode();
   const m = node?.nodeValue.match(/^(\D*)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/), target = m ? Number(m[2].replace(/,/g, '')) : 0;
   if (!(target > 0)) return;
@@ -10783,7 +10802,18 @@ function paintNums(p) {
   const els = $$('[data-nums]');
   for (const el of els) el.hidden = !p?.v;
   if (!p?.v) return;
-  for (const b of $$('[data-num]')) { b.textContent = p.v[b.dataset.num] ?? '—'; countUp(b); }
+  for (const b of $$('[data-num]')) {
+    const value = p.v[b.dataset.num] ?? '—';
+    if (b.dataset.num === 'tx' && /^[\d,]+$/.test(value)) {
+      b.replaceChildren(...Array.from(String(value), char => {
+        const slot = document.createElement('span');
+        slot.textContent = char;
+        if (char !== ',') slot.className = 'digit';
+        return slot;
+      }));
+    } else b.textContent = value;
+    countUp(b);
+  }
   (window.requestIdleCallback || setTimeout)(() => { const asOf = `As of ${dfmt(new Date(p.at), { dateStyle: 'medium', timeStyle: 'short' })}`; for (const el of els) el.title = asOf; });
 }
 const LEADER = new Map();

@@ -285,9 +285,9 @@
 .swc .later .tgl b { flex: 1; font-weight: 500; }
 .swc .privacy-row .tgl::before { content: ''; position: absolute; inset: -8px 0; }
 .swc .privacy-row .tgl .pill { position: absolute; right: 0; }
-.swc #privacy-help { position: relative; display: grid; place-items: center; width: 32px; height: 36px; margin-block: -4px; padding: 0; border: 0; background: none; color: var(--mute); cursor: help; }
-.swc #privacy-help:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--ink); }
-.swc #privacy-tip { position: absolute; z-index: 6; bottom: calc(100% + 8px); left: 0; width: min(100%, 280px); padding: 12px; border-radius: 12px; background: var(--ink); color: var(--card); font: 400 13px/1.45 var(--sans); text-align: left; }
+.swc .sw-info { position: relative; display: grid; place-items: center; width: 32px; height: 36px; margin-block: -4px; padding: 0; border: 0; background: none; color: var(--mute); cursor: help; }
+.swc .sw-info:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--ink); }
+.swc .sw-tip { position: absolute; z-index: 6; bottom: calc(100% + 8px); left: 0; width: min(100%, 280px); padding: 12px; border-radius: 12px; background: var(--ink); color: var(--card); font: 400 13px/1.45 var(--sans); text-align: left; }
 .swc .later .pill { position: relative; width: 34px; height: 20px; flex: none; border-radius: 999px; background: var(--hair-2); transition: background .15s; }
 .swc .later .pill::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s var(--spring); }
 .swc .later .tgl[aria-checked="true"] .pill { background: color-mix(in srgb, var(--ink) 85%, var(--card)); }
@@ -628,7 +628,7 @@ html:not([data-page="spx"]) {
 .swc .sw-settings[open] > summary, .swc .sw-settings summary:hover { color: var(--ink); }
 .swc .sw-settings[open] > summary { background: var(--field); }
 .swc .sw-options { position: absolute; top: 46px; right: 0; width: min(276px, calc(100vw - 64px)); box-sizing: border-box; padding: 16px; border: 1px solid var(--hair-2); border-radius: 16px; background: var(--card); box-shadow: var(--float); text-align: left; color: var(--ink); font: 14px/1.4 var(--sans); }
-.swc .slip-help { margin: 12px 0 8px; font-size: 13px; }
-.swc .slip-help p { margin: 6px 0; color: var(--mute); }
+.swc .slip-help { position: relative; display: flex; align-items: center; margin: 8px 0; color: var(--mute); font-size: 13px; }
+.swc .slip-help .sw-tip { bottom: auto; top: calc(100% + 6px); }
 .swc .sw-options .slip { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--field); padding: 3px; border-radius: 12px; }
 .swc .sw-options .slip button { padding: 0; min-height: 36px; border-radius: 9px; }

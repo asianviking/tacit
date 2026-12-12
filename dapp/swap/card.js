@@ -1725,6 +1725,39 @@ function readFee() {
 }
 const amountWord = (amt, dec) => (/^\s*\d*[.,]\d+\s*$/.test(String(amt || '')) && String(amt).split(/[.,]/)[1].trim().length > dec ? `At most ${dec} decimals` : 'Enter an amount');
 const eth2 = (wei) => { const n = Number(wei) / 1e18; return tidy(n >= 1 || !(n > 0) ? n.toFixed(2) : n.toFixed(Math.min(18, 1 - Math.floor(Math.log10(n))))); };
+function infoTip(id, label, text) {
+  return `<button type="button" class="sw-info" id="${id}-help" aria-label="${esc(label)}" aria-describedby="${id}-tip" aria-expanded="false" aria-controls="${id}-tip"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path stroke-linecap="round" d="M10 9v5M10 6v.2"/></svg></button>
+      <span class="sw-tip" id="${id}-tip" role="tooltip" hidden>${esc(text)}</span>`;
+}
+
+let activeInfo;
+function wireInfo(id) {
+  const help = $('#' + id + '-help'), tip = $('#' + id + '-tip');
+  let pinned = false;
+  const close = () => {
+    pinned = false;
+    tip.hidden = true;
+    help.setAttribute('aria-expanded', 'false');
+    if (activeInfo?.help === help) activeInfo = null;
+  };
+  const open = () => {
+    if (activeInfo?.help !== help) activeInfo?.close();
+    activeInfo = { help, close };
+    tip.hidden = false;
+    help.setAttribute('aria-expanded', 'true');
+  };
+  help.onpointerenter = e => { if (e.pointerType === 'mouse') open(); };
+  help.onpointerleave = e => { if (e.pointerType === 'mouse' && !pinned && !help.matches(':focus-visible')) close(); };
+  help.onfocus = () => { if (help.matches(':focus-visible')) open(); };
+  help.onblur = close;
+  help.onclick = () => {
+    if (pinned) return close();
+    help.focus({ preventScroll: true });
+    pinned = true;
+    open();
+  };
+}
+
 const LATER_TIP = 'Deposit into a private pool now and swap later. This makes it harder to link your wallet to the recipient. Timing and amounts can still give clues.';
 function paintLater(q, r, kind) {
   const pre = laterFits(kind) && !(Number(S.amt) > 0) && !q;
@@ -1740,25 +1773,12 @@ function paintLater(q, r, kind) {
     el.classList.toggle('on', LATER.on);
     el.innerHTML = `<div class="privacy-row">
       <button type="button" class="tgl" id="later-on" role="switch" aria-checked="${LATER.on}" aria-describedby="privacy-tip"><svg class="tk sm" aria-hidden="true"><use href="#tk-peth"/></svg><b>Swap privately</b><span class="pill" aria-hidden="true"></span></button>
-      <button type="button" id="privacy-help" aria-label="How private swaps work" aria-describedby="privacy-tip" aria-expanded="false" aria-controls="privacy-tip"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path stroke-linecap="round" d="M10 9v5M10 6v.2"/></svg></button>
-      <span id="privacy-tip" role="tooltip" hidden>${esc(LATER_TIP)}</span>
+      ${infoTip('privacy', 'How private swaps work', LATER_TIP)}
     </div>`
       + (LATER.on && !pre ? (viaRow ? viaHtml(th) : '') + (gasRow ? gasHtml(dw) : '')
         + `<div class="buf" title="Deposit more than you swap, so the deposit and the swap do not match. What is not swapped stays yours, private in the pool."><span>Blur the amount<small> · the extra stays yours</small></span><input type="range" id="later-x" min="5" max="100" step="5" value="${LATER.pct}" aria-label="How much more to deposit than you swap, so the two do not match; the extra stays yours, private"><b id="later-xv"></b></div>`
         + `<ol class="st pre" aria-label="How it goes"><li><i class="mk" aria-hidden="true">1</i><span>Deposit <b id="later-dep"></b></span></li><li><i class="mk" aria-hidden="true">2</i><span>Wait</span></li><li><i class="mk" aria-hidden="true">3</i><span>Swap</span></li>${laterPool() && laterDest().kind !== 'address' ? '<li><i class="mk" aria-hidden="true">4</i><span>Private</span></li>' : ''}</ol><p class="later-note" id="later-note"></p>` : '');
-    const help = $('#privacy-help'), tip = $('#privacy-tip');
-    let pinned = false;
-    const show = (open) => {
-      if (!open) pinned = false;
-      tip.hidden = !open;
-      help.setAttribute('aria-expanded', String(open));
-    };
-    help.onpointerenter = e => { if (e.pointerType === 'mouse') show(true); };
-    help.onpointerleave = e => { if (e.pointerType === 'mouse' && !pinned && !help.matches(':focus-visible')) show(false); };
-    help.onfocus = () => { if (help.matches(':focus-visible')) show(true); };
-    help.onblur = () => show(false);
-    help.onclick = () => { help.focus({ preventScroll: true }); pinned = !pinned; show(pinned); };
-    help.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); show(false); } };
+    wireInfo('privacy');
   }
   if (!LATER.on || pre) return;
   if (viaRow) viaPaint(th, hopOn);
@@ -3203,9 +3223,9 @@ const markup = (o) => `${o.settings ? `<details class="sw-settings" hidden>
     </svg></summary>
     <div class="sw-options">
       <strong>Swap settings</strong>
-      <details class="slip-help"><summary>Slippage tolerance <span aria-hidden="true">ⓘ</span></summary>
-        <p>How far the price can move against you before the swap stops. Private pools can use a higher tolerance. Check the quote before confirming.</p>
-      </details>
+      <div class="slip-help">Slippage tolerance
+        ${infoTip('slip', 'How slippage tolerance works', 'How far the price can move against you before the swap stops. Private pools can use a higher tolerance. Check the quote before confirming.')}
+      </div>
       <div class="slip" id="slip" role="group" aria-label="Slippage tolerance"></div>
     </div>
   </details>` : ''}<p class="sr" id="sw-live" role="status" aria-live="polite"></p>
@@ -3244,8 +3264,17 @@ const markup = (o) => `${o.settings ? `<details class="sw-settings" hidden>
   <div class="pk" id="pk" hidden></div>`;
 
 function wire() {
+  document.addEventListener('pointerdown', e => {
+    if (activeInfo && !activeInfo.help.contains(e.target)) activeInfo.close();
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !activeInfo) return;
+    if (activeInfo.help.getClientRects().length) e.stopPropagation();
+    activeInfo.close();
+  }, true);
   const settings = $('.sw-settings');
   if (settings) {
+    wireInfo('slip');
     const dismiss = e => { if (settings.open && !settings.contains(e.target)) settings.open = false; };
     document.addEventListener('pointerdown', dismiss, true);
     document.addEventListener('focusin', dismiss);

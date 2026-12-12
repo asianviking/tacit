@@ -619,7 +619,6 @@ html:not([data-page="spx"]) {
   & .swc .act > .cp, & .swc .act > #hx-copy.cp { grid-column: 3; justify-self: end; }
 }
 
-/* Anchor to the privacy row when available, otherwise use the From header. */
 .swc .sw-settings { position: absolute; top: 74px; right: 18px; z-index: 8; margin: 0; padding: 0; border: 0; }
 .swc:has(.later[hidden] + .sw-settings:not([hidden])) #f-pay .fh { padding-right: 32px; }
 .swc .sw-controls:has(.later:not([hidden])) { position: relative; display: flow-root; }

@@ -1,13 +1,6 @@
 #!/usr/bin/env node
 // What the landing's card opens on (dapp/index.html hxPromoStart, dapp/swap/card.js H.atomicFirst): the Bitcoin and ETH swap, while that is
 // what the site is showing people, for a visitor who came to the plain address with the card on its swap side.
-//   1. with a provider online the card is on that swap from the first paint: the Swap tab, the lane, its own line. The address stays plain
-//      and nothing is written to what the card remembers, so it is there again on the next visit;
-//   2. it stops for good in this browser once the visitor chooses something else: another tab, or the card taken off the lane. Shield and
-//      Withdraw leave the lane (it used to stay on show under their heading);
-//   3. with no provider online the card is the one it would have been (Shield, for a newcomer), and the promo is not used up;
-//   4. boards that never answer are given four seconds, and the card is then the one it would have been: the tile waits on no answer for long;
-//   5. an address that names a view or a pair, and a card left on another tab, are left alone.
 // The boards are not read: /swap/atomic-probe.js is answered here with yes, no or never, and what the lane reads of the market (swap/atomic-market.js
 // readMarket) with two providers and a price. Nothing leaves the machine.
 //
@@ -72,14 +65,14 @@ try {
     const s = await open('yes'); await s.page.goto(BASE + '/', { waitUntil: 'load' });
     let v = await settled(s.page, (x) => x.lane && x.tab === 'Swap');
     ok(v.tab === 'Swap' && v.lane && !v.tile, `a newcomer's card is on the Bitcoin and ETH swap (${v.tab}, lane ${v.lane})`);
-    ok(/Bitcoin and ETH/.test(v.lead), `with its own line over it (${v.lead})`);
+    ok(v.lead === 'No BTC? Swap on Ethereum', 'the preview offers a direct switch to Ethereum');
     // the tile is as tall as the lane ends up from the moment the page's module has run, at each width the rule names
     for (const w of [1440, 641, 640, 414, 390, 340, 320]) {
       const t = await open('yes'); await t.page.setViewportSize({ width: w, height: 900 });
       await t.page.addInitScript(() => { window.__h = []; const iv = setInterval(() => { const e = document.querySelector('#hx'); if (e && document.documentElement.dataset.hxFirst) window.__h.push(Math.round(e.getBoundingClientRect().height)); }, 100); setTimeout(() => clearInterval(iv), 8000); });
       await t.page.goto(BASE + '/', { waitUntil: 'load' });
       // the lane filled in (its rows of the market are drawn), and still held: the height is let go by a press, not by itself
-      await t.page.waitForFunction(() => { const r = document.querySelector('#hx-swap #a-rcpt'); return r && !r.hidden && r.offsetHeight > 60; }, null, { timeout: 12000 }).catch(() => {});
+      await t.page.waitForFunction(() => { const r = document.querySelector('#hx-swap #a-rcpt'); return r && !r.hidden && !!r.textContent.trim(); }, null, { timeout: 12000 }).catch(() => {});
       await t.page.waitForTimeout(400);
       // (the lane's own height: the mark taken off for the measure, and put back)
       const m = await t.page.evaluate(() => { const root = document.documentElement, hx = document.querySelector('#hx'), was = root.dataset.hxFirst || '', held = Math.round(hx.getBoundingClientRect().height);
@@ -124,13 +117,13 @@ try {
   {
     const s = await open('no'); await s.page.goto(BASE + '/', { waitUntil: 'load' });
     const v = await settled(s.page, (x) => x.tile && !x.lane);
-    ok(v.tab === 'Shield' && v.tile && !v.lane && !v.sw, `with no provider the card is the one it would have been (${v.tab}, lane ${v.lane})`);
+    ok(v.tab === 'Swap' && v.tile && !v.lane && !v.sw, `with no provider the card is the one it would have been (${v.tab}, lane ${v.lane})`);
     ok(v.off == null, 'and the promo is not used up');
     // the height held for the lane is let go once the usual card is drawn, so no empty space is left under it
     const freed = await settled(s.page, (x) => !x.held, 3000); await s.page.waitForTimeout(500);
     const tall = await s.page.evaluate(() => Math.round(document.querySelector('#hx').getBoundingClientRect().height));
-    ok(!freed.held && tall < 640, `the card comes down to its own height (${tall} px)`);
-    ok(JSON.parse(v.mem || '{}').flow === 'shield', `what the card remembers is what it would have without the promo (${v.mem?.slice(0, 40)})`);
+    ok(!freed.held && Math.abs(tall - 432) <= 2, `the card comes down to its own height (${tall} px)`);
+    ok(JSON.parse(v.mem || '{}').flow === null, `what the card remembers is what it would have without the promo (${v.mem?.slice(0, 40)})`);
     ok(!s.errors.length, `with no error in the page${s.errors.length ? ': ' + s.errors.slice(0, 2).join(' | ') : ''}`);
     await s.ctx.close();
   }
@@ -143,12 +136,12 @@ try {
     const high = () => s.page.evaluate(() => Math.round(document.querySelector('#hx').getBoundingClientRect().height));
     if (past) {
       const v = await see(s.page), tall = await high();
-      ok(v.held === 'lane' && tall >= 680, `scrolled past the card, it keeps the height it opened with while out of sight (${tall} px)`);
+      ok(v.held === 'lane' && Math.abs(tall - 507) <= 2, `scrolled past the card, it keeps the height it opened with while out of sight (${tall} px)`);
       await s.page.evaluate(() => scrollTo(0, 0));
     }
     const freed = await settled(s.page, (x) => !x.held, 3000); await s.page.waitForTimeout(500);
     const tall = await high();
-    ok(!freed.held && tall < 640, `${past ? 'seen again' : 'scrolled a little'}, the card comes down to its own height (${tall} px)`);
+    ok(!freed.held && Math.abs(tall - 432) <= 2, `${past ? 'seen again' : 'scrolled a little'}, the card comes down to its own height (${tall} px)`);
     await s.ctx.close();
   }
   // 3b. a link followed before the boards answer is not undone when they do
@@ -165,7 +158,7 @@ try {
   {
     const s = await open('never'); const t0 = Date.now(); await s.page.goto(BASE + '/', { waitUntil: 'load' });
     const v = await settled(s.page, (x) => x.tile && !x.lane, 12000);
-    ok(v.tab === 'Shield' && v.tile && !v.lane, `boards that never answer leave the usual card, ${((Date.now() - t0) / 1000).toFixed(1)} s in (${v.tab}, lane ${v.lane})`);
+    ok(v.tab === 'Swap' && v.tile && !v.lane, `boards that never answer leave the usual card, ${((Date.now() - t0) / 1000).toFixed(1)} s in (${v.tab}, lane ${v.lane})`);
     await s.ctx.close();
   }
   // 5. what is left alone

@@ -138,7 +138,6 @@ assert.equal(calls.pay[0].maxFee, (2n * TAC * 5n) / 4n, 'a fee up to a quarter o
 assert.match(st('tp-st-send'), /Sent 10 TAC in aaaaaaaaaa…tacitscan ↗\. The relay posted it/);
 
 // A claim link: its secret is kept on this device before the payment, then listed with its link
-// The integrated Send card reuses the panel's live inputs and recovery controls.
 const form = document.createElement('div');
 for (const id of ['tp-claim-amt', 'tp-claim-pin', 'tp-claim-go', 'tp-st-claim-make', 'tp-links']) {
   const slot = document.createElement('span');

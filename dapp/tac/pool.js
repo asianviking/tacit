@@ -99,8 +99,6 @@ export function makeTacPool(ctx) {
   let relayFund = null, histOpen = false, hist = null;   // the relay's funding address; the wallet's pool history, read when asked for
   let feedKept = null, shieldedP = null;
 
-  // The swap card can host the same controls, including recovery and relay prompts,
-  // even while its tab is temporarily detached.
   const claimFields = new Map();
   const q = (id) => claimFields.get(id) || host?.querySelector(`#${id}`) || document.getElementById(id);
   const mods = ctx.mods || {};

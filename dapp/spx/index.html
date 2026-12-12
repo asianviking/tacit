@@ -14,9 +14,9 @@
 <link rel="preconnect" href="https://rpc.mevblocker.io" crossorigin>
 <link rel="preconnect" href="https://tacit-evm-pool-keepers.onrender.com" crossorigin>
 <script async src="/front-guard.js?cb=6924ffa7"></script>
-<script src="/front-route.js?cb=a534f76d"></script>
+<script src="/front-route.js?cb=e7753bc2"></script>
 <script type="module" src="/px-strip.js?cb=a9d5dc44" async fetchpriority="high"></script>
-<link rel="preload" href="/swap/card.css?cb=0a8bad55" as="style">
+<link rel="preload" href="/swap/card.css?cb=d5728036" as="style">
 <link rel="preload" href="/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-serif-400i-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +37,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <!-- preload-roots: /front/main.js /storage-fallback.js /vendor/tacit-deps.min.js /prf-wallet.js /tacit-wallet-known.js /tab-key.js /tacit-address.js /bip352.js /evm-wallet.js /walletconnect.js /evm-account.js /evm-tx.js /tac-airdrop.js /evm-trade-venues.js /confidential-payout.js /address-id.js /address-view.js /wallet-balances.js /portfolio.js /trade/farm-read.js /bridge-all.js /lp-zap.js /lockmint-auto.js /auto-claim.js /farm-ops.js /relay-outcome.js /btc-borrow.js /bridge-out.js /bridge/track.js /bridge/runtime.js /bridge-in.js /bridge-tick.js /tacit-session.js /activity.js /pool-hint.js /own-node.js /swap/card.js /rescan-gate.js /pub-address.js | /weld/stats/read.js /tacit-chain-config.js | /confidential-pool-ux.js /confidential-deployments.js -->
 <!-- preload:begin -->
-<link rel="modulepreload" href="/front/main.js?cb=b43eb005">
+<link rel="modulepreload" href="/front/main.js?cb=d1ba081a">
 <link rel="modulepreload" href="/storage-fallback.js">
 <link rel="modulepreload" href="/own-node.js?cb=ed1de110">
 <link rel="modulepreload" href="/eth-nodes.js">
@@ -485,8 +485,6 @@ html[data-sec="payments/links"] #tp-claim-go.btn.ghost { color: var(--card); bac
 
 /* ── the hero's console: a card that takes a verb, an amount and a way, and hands the rest to the sheet that does it ── */
 .hx { position: relative; width: 100%; max-width: 480px; min-width: 0; margin: 0 auto; background: var(--card); border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 22px; box-shadow: var(--float), inset 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent); }
-/* The card is filled by script, so until it is, it holds the height its Swap tab settles at (measured at each width, with the way the card opens: ETH to private tETH, which
-   has the "Private in" block): what is below it does not move when it appears. tests/front-tile-height.mjs measures it again. */
 .hx:has(#hx-body:empty), .hx:has(#hx-body > .hx-sk) { min-height: 571px; }
 @media (max-width: 640px) { .hx:has(#hx-body:empty), .hx:has(#hx-body > .hx-sk) { min-height: 562px; } }
 @media (max-width: 370px) { .hx:has(#hx-body:empty), .hx:has(#hx-body > .hx-sk) { min-height: 560px; } }
@@ -494,9 +492,11 @@ html[data-sec="payments/links"] #tp-claim-go.btn.ghost { color: var(--card); bac
 @media (max-width: 334px) { .hx:has(#hx-body:empty), .hx:has(#hx-body > .hx-sk) { min-height: 604px; } }
 :where(:root:not([data-page="spx"])) .hx:has(#hx-body:empty), :where(:root:not([data-page="spx"])) .hx:has(#hx-body > .hx-sk) { min-height: 500px; }
 @media (max-width: 640px) { :where(:root:not([data-page="spx"])) .hx:has(#hx-body:empty), :where(:root:not([data-page="spx"])) .hx:has(#hx-body > .hx-sk) { min-height: 497px; } }
-@media (max-width: 370px) { :where(:root:not([data-page="spx"])) .hx:has(#hx-body:empty), :where(:root:not([data-page="spx"])) .hx:has(#hx-body > .hx-sk) { min-height: 497px; } }
-@media (max-width: 356px) { :where(:root:not([data-page="spx"])) .hx:has(#hx-body:empty), :where(:root:not([data-page="spx"])) .hx:has(#hx-body > .hx-sk) { min-height: 497px; } }
-@media (max-width: 338px) { :where(:root:not([data-page="spx"])) .hx:has(#hx-body:empty), :where(:root:not([data-page="spx"])) .hx:has(#hx-body > .hx-sk) { min-height: 522px; } }
+html:not([data-page]) { --preview-height: 432px; }
+@media (max-width: 640px) { html:not([data-page]) { --preview-height: 429px; } }
+html:not([data-page]) .hx:has(#hx-body:empty, #hx-body > .hx-sk, .swap-preview #hx-swap:empty) { min-height: var(--preview-height); }
+html:not([data-page]) .hx-sk .p { display: none; }
+.swap-preview .hx-swap:empty { min-height: 0; }
 /* Until the script draws it the card is the places of its tabs, its two fields, the block under them and its button, in quiet blocks of its own colours (the script's first draw
    replaces them), so the card is there from the first paint and nothing in it moves when its parts arrive. */
 .hx-sk { display: grid; gap: 8px; padding: 12px 16px 16px; }
@@ -642,16 +642,11 @@ html:not([data-page="spx"]) .bound-mkt .bb-opt b { display: block; margin-bottom
 .hero .hx-q, .hx-q { min-height: 18px; max-width: none; margin: 10px 2px 0; font-size: 12px; line-height: 1.55; color: var(--mute); }
 /* the Swap tab: the swap page's card (swap/card.js, swap/card.css), its height kept while it loads */
 .hx-swap:empty { min-height: 466px; }
-/* the card opened on the Bitcoin and ETH swap (hxPromoStart): it is as tall as that swap ends up from the first paint, so the page under it does not move while the lane loads
-   and fills in. The mark is taken off <html> at the visitor's first press in the card. The heights are the lane's own with its three rows (Market, Limits, Providers) at
-   each width, signed out: measure them again when the lane changes (tests/front-promo.mjs holds them to it). */
-html[data-hx-first="lane"] .hx:has(#hx-body) { min-height: 696px; }
-@media (max-width: 640px) { html[data-hx-first="earn"] .hx:has(#hx-body) { min-height: min(900px, calc(100vh - 100px)); } }
-@media (max-width: 640px) { html[data-hx-first="lane"] .hx:has(#hx-body) { min-height: 690px; } }
-@media (max-width: 483px) { html[data-hx-first="lane"] .hx:has(#hx-body) { min-height: 708px; } }
-@media (max-width: 379px) { html[data-hx-first="lane"] .hx:has(#hx-body) { min-height: 727px; } }
-@media (max-width: 364px) { html[data-hx-first="lane"] .hx:has(#hx-body) { min-height: 745px; } }
-@media (max-width: 322px) { html[data-hx-first="lane"] .hx:has(#hx-body) { min-height: 746px; } }
+html[data-hx-first="lane"] #hx:has(#hx-body) { min-height: 507px; }
+@media (max-width: 640px) {
+  html[data-hx-first="lane"] #hx:has(#hx-body) { min-height: 501px; }
+  html[data-hx-first="earn"] .hx:has(#hx-body) { min-height: min(900px, calc(100vh - 100px)); }
+}
 /* Earn's own positions: a row each, its pair (in a ring while farming), what it is worth and has earned, and its presses */
 .hx-pos { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--hair); }
 .hx-pos .rows-h { display: flex; justify-content: space-between; margin: 0 2px 6px; font-size: 12px; color: var(--mute); }
@@ -2669,7 +2664,7 @@ dialog.mobile-drawer[data-sheet-exiting] { pointer-events: none; }
 </style>
 <link rel="stylesheet" href="/front/wallet.css?cb=d6c802b6">
 <!-- the hero tile is drawn with the swap card's parts (swap/card.js, which the Swap tab mounts): its styles, after the page's own -->
-<link rel="stylesheet" href="/swap/card.css?cb=0a8bad55" media="print">
+<link rel="stylesheet" href="/swap/card.css?cb=d5728036" media="print">
 <!-- chrome:head:begin inline -->
 <style>
 /* The header's page links and the footer, as every page that wears them draws them. The markup is made by build/chrome.mjs and stamped
@@ -2683,8 +2678,6 @@ header.top { padding-top: 22px; padding-bottom: 8px; }
 @container top (min-width: 900px) { header.top .brand { min-width: 160px; } }
 header.top .top-r { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
 
-/* the sections: eight in the header, beside the mark (glyphs, then names as the header gets wide), every other page in the menu at the far end; on a phone
-   the sections are the bar at the foot of the window */
 header.top .top-r { flex: 1 1 auto; margin-left: 14px; }
 .sn { display: flex; align-items: center; gap: 2px; flex: 1 1 auto; min-width: 0; }
 header.top .sn > .sm { margin-left: auto; }
@@ -2742,7 +2735,6 @@ html[data-sec] .sn .sm:not([open]) > summary.here { color: inherit; background: 
   .sn[data-owed] > a[href="/rewards/"]::after, .sn > a > .bd { left: auto; right: 4px; top: 9px; }      /* a dot at the name's corner: the glyph's corner is where the name now is */
 }
 
-/* Leave room for More and the account chip at the narrow end of each layout. */
 @container top (min-width: 540px) and (max-width: 659px) {
   header.top .brand :is(b, i) { display: none; }
   header.top .top-r { margin-left: 4px; gap: 2px; }
@@ -2998,7 +2990,7 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
 @font-face { font-family: 'Instrument Serif Fallback N'; src: local('Noto Serif'), local('NotoSerif'); size-adjust: 70.5%; ascent-override: 140.4%; descent-override: 44%; line-gap-override: 0%; }
 @font-face { font-family: 'Instrument Serif Fallback N'; font-style: italic; src: local('Noto Serif Italic'), local('NotoSerif-Italic'); size-adjust: 76.3%; ascent-override: 129.7%; descent-override: 40.6%; line-gap-override: 0%; }
 </style>
-<script src="/chrome.js?cb=5a6e0d39" defer></script>
+<script src="/chrome.js?cb=87edfc0f" defer></script>
 <!-- chrome:head:end -->
 <link rel="preload" href="/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -3082,7 +3074,7 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
             <div class="sm-p">
             <a class="pr" href="/farm/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-6 4 4 7-8"/><path d="M15 7h5v5"/></svg>Earn</a>
             <a class="pr" href="/request/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>Request</a>
-              <a class="pr" href="/link/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>Send via link</a>
+            <a class="pr" href="/link/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>Send via link</a>
             <a class="pr" href="/#/chains"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6"/><path d="M7 8a4 4 0 0 0 0 8"/><path d="M17 8a4 4 0 0 1 0 8"/></svg>Bridge</a>
             <a class="pr" href="/vault/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 4l9 5.5"/><path d="M5.5 10v8M10 10v8M14 10v8M18.5 10v8"/><path d="M3 20.5h18"/></svg>Borrow</a>
             <a class="pr" href="/rewards/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/></svg>Rewards</a>
@@ -3669,6 +3661,6 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
 
 <div class="toasts" id="toast-container" popover="manual"></div>
 
-<script type="module" src="/front/main.js?cb=b43eb005"></script>
+<script type="module" src="/front/main.js?cb=d1ba081a"></script>
 </body>
 </html>

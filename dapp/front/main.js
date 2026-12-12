@@ -195,7 +195,6 @@ const NFC = new Map(), DTFC = new Map();
 const nfmt = (o) => { const k = JSON.stringify(o); let f = NFC.get(k); if (!f) NFC.set(k, f = new Intl.NumberFormat('en-US', o)); return f; };
 const dfmt = (d, o) => { if (Number.isNaN(d.getTime())) return 'Invalid Date'; const k = JSON.stringify(o); let f = DTFC.get(k); if (!f) DTFC.set(k, f = new Intl.DateTimeFormat('en-GB', o)); return f.format(d); };
 function runCount(el) {
-  // Keep the final digit and separator positions throughout the count-up.
   if (el.dataset.num === 'tx') {
     const slots = [...el.children];
     const target = Number(el.textContent.replace(/,/g, ''));
@@ -1893,7 +1892,7 @@ const render = {}, load = {};
 const tacCtx = () => ({ $, $$, xbCompact, ADDR, chainRecvRows, chainRecvCsv, BR, BRM, BR_SEEN, BR_TO_ON, BSW, BTC, BTC_TOKENS, CETH_POOL_ASSET_ID, CHAIN_HOP_WAIT, CHAIN_SWEEP, CSEND, E10, FLASH, HELD, HX, HXWB, MEMPOOL, NOTIFY_KEY, P, PERMIT_WAIT, S, TACB, TACSEND, TAC_BOOK, TAC_BTC_ID, TAC_POOL_ASSET_ID, TK, TPG_FLOOR, TPG_KNOWN, TPG_KNOWN_AT, TPX, XA, acctUsed, actBtc, addressId, ago, assetSendForm, brAct, brBridgeNow, brCheckText, brDiscover, brFail, brFirst, brId, brList, brLineWaiting, brHolds, brLongReason, brMarked, brPaid, brPlanSet, brPlans, brPrepSet, brPrepState, brPrepTick, brPreps, brRecords, brRow, brSplitDone, brSplitFee, brSplitLooking, brTagged, brTk, brTransfers, brTry, brUx, brWhy, bridgeRunAll, bridgeRunMerge, bswHas, bswMod, bswOpen, bswTick, bulkFee, busy, byValue, bytesToHex, calmMotion, chainAhead, chainCap, chainCapLine, chainClient, chainHeld, chainHopRun, chainInRun, chainMark, chainMods, chainNotTo, chainOn, chainOutRun, chainOverCap, chainPayRun, chainQuote, chainRecipient, chainSaid, chainScan, chainSentLine, chainSettle, chainShieldAhead, chainShieldRun, chainSweepFee, chainWarm, chainWayOf, chainWrapWarm, clearField, connect, copy, countAll, dashSoon, decodeTacitAddress, depositCallout, devBal, devOn, errText, ethCall, evm, fastRoute, fmt, freeNotes, gasNow, getDeviceMods, getUx, hexToBytes, html, hxChainEth, hxDevAny, hxLive, hxPreset, hxUsd, hxWalletBal, hxWalletBals, hxWays, keep, keyRow, load, loadBridge, loadBtc, loadHeld, loadTacHoldings, loadTacPrice, loadTacit, mergeSend, mount, multicall, nameAddrM, needKey, onEdit, openAddresses, openSheet, opsCompared, ownNow, parseUnits, payer, payingAccount, plain, planAll, planMerge, planPick, privateOf, qrModule, quoteErr, readPublicTac, render, rerender, resolveTo, resolveToM, satsFmt, say, sayErr, scanPrivate, segSub, setNotify, setPayer, heldParts, shLookingNote, short, shown, shownAs, sig, sleep, spendable, startNote, stepLi, store, strip, syncLink, tacPageOpen, tacPublicNow, tacWrapNow, tacitIsMine, tacitLanes, takeDraft, tcardQuoteSoon, toSelf, toast, tokOutNow, tokenSync, tokenWallet, tpgAct, tpgBusy, tpgPrice, viewAddr, vouchers, walletPriv, warn, wireFinish, wireSub, withKey, xoOn, xoOut, xoShown, your, txLink, chainShieldCost, chainCostPct, chainCostWorth, chainCostBlockLine, get CH() { return CH; }, get T() { return T; }, get TACP() { return TACP; }, get TCARD() { return TCARD; }, get TCO() { return TCO; }, get TPOOL() { return TPOOL; }, get TREQ() { return TREQ; }, get brLooking() { return brLooking; } });
 // front-tac:end
 let TAC_CODE = null;
-const tacReady = lazy(() => import('/front/tac.js?cb=8c4af474').then((m) => { TAC_CODE ||= m.default(tacCtx()); }));
+const tacReady = lazy(() => import('/front/tac.js?cb=2b4eab42').then((m) => { TAC_CODE ||= m.default(tacCtx()); }));
 const withTac = (f) => (TAC_CODE ? f() : tacReady().then(f, () => {}));
 for (const k of ["tac"]) render[k] = () => { if (!TAC_CODE) withTac(() => rerender(k)); };
 for (const k of ["tac"]) load[k] = () => tacReady().then(() => load[k]());
@@ -2598,7 +2597,6 @@ const walletStatusStep = (step, info, name) => {
 const walletStatusStart = (method) => method === 'eth' ? walletStatusStep('account')
   : [method === 'passkey' ? 'Waiting for your passkey' : method === 'local' ? 'Opening your wallet' : 'Waiting for your wallet',
     SIGN_FIRST[method] || 'Open your wallet to respond to the request.'];
-// Measure the natural destination without pinning a height after the transition.
 function transitionHeight(el, from, clip = false) {
   const running = el.getAnimations?.().find(a => a.id === 'surface-height');
   if (running) {
@@ -15300,7 +15298,6 @@ function hxAskFromUrl() {
     const q = new URLSearchParams(p); q.delete('amt'); HX.swq = q.toString();
   } catch { }
 }
-// /bridge/ and /claim/ already belong to other pages.
 const ACTION_PATH = { swap: '/swap/', send: '/send/', request: '/request/', claim: '/link/', bridge: '/cross/', shield: '/shield/' };
 function hxUrl() {
   let path = location.pathname;
@@ -15503,7 +15500,6 @@ function hxEthSwap() {
   SWC.card.load(btc ? new URLSearchParams(HX_SWQ0) : kept);
 }
 function swcAsk() { if (SWC.ask && SWC.card?.busy) SWC.ask = null; else if (SWC.ask && SWC.card?.load(SWC.ask)) SWC.ask = null; }
-// The same card also runs in section views and the mobile wallet dialog.
 function homePreview() {
   return location.pathname === '/' && !document.documentElement.dataset.sec &&
     !PFP.on && !TACP.on && !transactionDialog.contains($('#hx')) && HX_HEAD.some(([key]) => key === hxTabKey()) &&
@@ -15517,7 +15513,6 @@ function openPreviewApp(mode) {
     const draft = HX.tab === 'swap' ? { flow: HX.flow, pair: SWC.card.params().toString() }
       : HX.tab === 'send' ? { send: HX.send, rcpt: HX.rcpt, chain: HX.chain, amt: HX.amt }
       : { br: HX.br, amt: HX.amt, via: HX.via };
-    // Only the current tab gets the draft. Never put recipients in a link.
     try {
       sessionStorage.setItem(PREVIEW_KEY, JSON.stringify({ action, draft, at: Date.now() }));
     } catch {
@@ -15528,7 +15523,6 @@ function openPreviewApp(mode) {
     return;
   }
   const p = SWC.card.params();
-  // The card omits its default symbols. Name both so a saved pair cannot override them.
   if (!p.has('from')) p.set('from', 'ETH');
   if (!p.has('to')) p.set('to', 'TAC');
   location.assign('/swap/?' + p);
@@ -16052,7 +16046,6 @@ function hxPickTab(k, focusIt) {
   if (hxTabKey() !== k) hxPromoLeave();
   if (hxTabKey() === k || ((k === 'bridge' || k === 'borrow') && HX.tab === k)) return;
   if (HX.tab === 'swap' && ['shield', 'swap', 'withdraw'].includes(k) && SWC.card?.busy) return;
-  // paintHx may replace the entire strip. Start at the current visual position even mid-slide.
   const slide = ACTION_TABS && !focusIt && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = slide ? $('#hx-body .hx-plate')?.getBoundingClientRect().left : undefined;
   hxKeepAmt(() => { hxSetTab(k); HX.q = null; });
@@ -16643,8 +16636,10 @@ function hxSync() {
   if (HX.mode === 'btc' && HX.dir === 'out' && HX.from === 'tac' && hxHeldTac() !== HX.heldTac) hxQuoteSoon();
   if (HX.tab === 'bridge' && (hxHeldBr() !== HX.heldBr || HX.qPub !== (S.key?.pubHex || ''))) hxQuoteSoon();
 }
+const plainHome = location.pathname === '/' && !location.hash;
+if (plainHome) hxSetTab('swap');
 hxRecall();
-if (location.pathname === '/' && !location.hash) hxSetTab('swap');
+if (plainHome && !HX_HEAD.some(([key]) => key === hxTabKey())) hxSetTab('swap');
 if (SWAP_PAGE) {
   const route = location.pathname.replace(/index\.html$/, '');
   const action = Object.keys(ACTION_PATH).find(k => k !== 'swap' && ACTION_PATH[k] === route)
@@ -16665,8 +16660,6 @@ if (!SWAP_PAGE || hxTabKey() === 'swap') hxAskFromUrl();
 hxPromoStart();
 hxHomeInit();
 paintHx();
-// Observe the natural content, never the animated frame. This also catches
-// delayed form mounts and quote details without restarting on each frame.
 if (ACTION_TABS && window.ResizeObserver && $('#hx-body')) {
   const card = $('#hx');
   let width, height, interacted = false;

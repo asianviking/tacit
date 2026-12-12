@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { isolationHeaders } from '../tools/site-isolation-rules.mjs';
 
 const ROUTE = readFileSync(new URL('../dapp/front-route.js', import.meta.url), 'utf8');
 function route(url) {
@@ -25,4 +26,10 @@ for (const [from, to] of [
 assert.equal(route('/borrow').replaced, '/#borrow', 'a front-page view still stays on the front page');
 const redirects = readFileSync(new URL('../dapp/_redirects', import.meta.url), 'utf8');
 for (const p of ['/starfish/docs', '/zombi']) assert.match(redirects, new RegExp(`^${p}\\s+${p}/\\s+301$`, 'm'), `_redirects sends ${p} to ${p}/`);
+for (const slug of ['swap', 'send', 'request', 'link', 'shield', 'cross']) {
+  const path = `/${slug}/`;
+  assert.equal(route(`/${slug}?src=menu#keep`).to, path + '?src=menu#keep');
+  assert.deepEqual(route(path), { to: null, replaced: null });
+  assert.deepEqual(isolationHeaders(path), isolationHeaders('/'));
+}
 console.log('front-route pages: ok');

@@ -35,7 +35,6 @@ const ringed = (page, v) => page.$eval(`#hx .pk .pk-r[data-v="${v}"] svg.tk`, (s
 const where = (page) => page.$eval('#hx-panel .f .fh .where', (e) => e.textContent.trim());
 const pillRing = (page) => page.$eval('#hx-panel .coin[data-pk="hx-sa"] svg.tk', (s) => s.classList.contains('pvt'));
 const way = (page) => page.$eval('#hx-way', (e) => (e.hidden ? '' : e.textContent.trim()));
-// Payment guidance is contextual in the standalone card.
 const lead = (page) => page.$eval('#hx-lead', (e) => e.textContent.trim());
 
 const browser = await chromium.launch(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {});
@@ -116,7 +115,6 @@ try {
     await page.fill('#hx-amt', '0.2');
     await page.click('#hx-go');
     ok(await page.evaluate(() => document.activeElement?.id) === 'hx-rcpt' && !(await page.$('dialog[open]')), `${tag}: so does private tETH`);
-    // Send and Request are contextual actions; a wallet coin is only sent
     await page.selectOption('#hx-sa', 'usdc');
     ok(!await page.$('#hx-panel .hx-sr') && await page.innerText('#hx-ask') === 'Request payment', `${tag}: one text action beneath Send`);
     await page.click('#hx-ask');

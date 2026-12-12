@@ -13,13 +13,11 @@
       });
       m.addEventListener('pointerleave', e => {
         if (e.pointerType !== 'mouse') return;
-        // Give the pointer time to cross the gap between the trigger and its links.
         closeTimer = setTimeout(() => {
           if (!m.querySelector(':focus-visible')) shut();
         }, 150);
       });
       m.querySelector('summary').addEventListener('click', e => {
-        // A mouse click immediately after hover should leave the links available.
         if (e.pointerType === 'mouse' && m.open) {
           e.preventDefault();
           if (m.classList.contains('sn-pay')) m.querySelector('a').click();
@@ -295,8 +293,6 @@
     return null;
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-  // the view's own address: false when it is another page's (that page is loading in this one's place), and the address made the view's own when
-  // it named a view the section lacks or none, without a step in the history
   const home = (a, nav) => {
     // TAC's page cut to a view reads its form from the address's part after #: one that came without it (a bookmark of the address the page had
     // rewritten, back or forward to it) gets the view's own, before the page reads it. Only on arriving: the page's own changes of address are its own.

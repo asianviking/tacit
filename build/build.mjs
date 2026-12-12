@@ -235,8 +235,6 @@ const FARM_CB_FILES = ['farm/zap.js', 'farm/app.js', 'farm/index.html'];
 const LARGE_POOL_CB_FILES = ['fixed-pool-notes.js', 'fixed-pool-flow.js', 'fixed-pool-box.js', 'fixed-pool-pay.js'];
 // dapp/bridge/ follows this browser's bridges and shows how each way is proven: its reading of the journals first, then app.js, then the page.
 const BRIDGE_CB_FILES = ['bridge/track.js', 'bridge/mover.js', 'bridge/app.js', 'bridge/index.html'];
-// dapp/swap/ is the swap card shared by the front page and /swap/: its routes first (and the aggregated route
-// over them), the private swaps (later.js reads the aggregated route), then the card.
 const SWAP_CB_FILES = ['gas-relay.js', 'swap/route.js', 'swap/aggregate.js', 'swap/solvers.js', 'swap/bitcoin-pool.js', 'swap/bitcoin.js','swap/atomic-probe.js', 'swap/atomic-market.js', 'swap/atomic.js', 'swap/private.js', 'swap/later.js', 'swap/link.js', 'swap/route-name.js', 'swap/card.js'];
 // dapp/btc/ is the BTC and ETH page: the swap card's lane (swapped above, so its tokens are final), then app.js, then the page.
 const BTC_CB_FILES = ['btc/send.js', 'btc/add-eth.js', 'btc/panel.js', 'btc/app.js', 'btc/index.html', 'providers/app.js', 'providers/index.html'];
@@ -386,24 +384,19 @@ function spxPage(write) {
   if (write) writeFileSync(SPX_HTML, want);
   return ['spx/index.html is not /index.html made for /spx/'];
 }
-// Keep the wallet, sheets and swap card on the same build as the landing page.
 function swapPage(write) {
-  const want = readFileSync(WELD_HTML, 'utf8')
-    .replace('<html lang="en">', '<html lang="en" data-page="swap">')
-    .replace('rel="canonical" href="https://tacit.finance/"', 'rel="canonical" href="https://tacit.finance/swap/"')
-    .replace('property="og:url" content="https://tacit.finance/"', 'property="og:url" content="https://tacit.finance/swap/"')
-    .replace('<title>tacit defi</title>', '<title>tacit swap</title>')
-    .replace('content="tacit defi"', 'content="tacit swap"')
-    .replace(/<h1 id="hero-h">.*?<\/h1>/, '<h1 id="hero-h">Swap</h1>');
-  if (!want.includes('id="hero-h">Swap</h1>') || !want.includes('html[data-page="swap"]')) throw new Error('Update swapPage for the new landing markup');
+  const template = readFileSync(WELD_HTML, 'utf8').replace('<html lang="en">', '<html lang="en" data-page="swap">');
+  if (!template.includes('data-page="swap"') || !template.includes('id="hero-h"')) throw new Error('Unexpected landing markup');
   const drift = [];
   const pages = { swap: 'Swap', send: 'Send', request: 'Request', link: 'Send via link', shield: 'Shield', cross: 'Bridge' };
   for (const [slug, title] of Object.entries(pages)) {
     const file = join(DAPP_DIR, slug, 'index.html');
-    const page = want.replaceAll('https://tacit.finance/swap/"', `https://tacit.finance/${slug}/"`)
-      .replace('<title>tacit swap</title>', `<title>tacit ${title.toLowerCase()}</title>`)
-      .replace('content="tacit swap"', `content="tacit ${title.toLowerCase()}"`)
-      .replace('id="hero-h">Swap</h1>', `id="hero-h">${title}</h1>`);
+    const page = template
+      .replace('rel="canonical" href="https://tacit.finance/"', `rel="canonical" href="https://tacit.finance/${slug}/"`)
+      .replace('property="og:url" content="https://tacit.finance/"', `property="og:url" content="https://tacit.finance/${slug}/"`)
+      .replace('<title>tacit defi</title>', `<title>tacit ${title.toLowerCase()}</title>`)
+      .replace('content="tacit defi"', `content="tacit ${title.toLowerCase()}"`)
+      .replace(/<h1 id="hero-h">.*?<\/h1>/, `<h1 id="hero-h">${title}</h1>`);
     if (existsSync(file) && readFileSync(file, 'utf8') === page) continue;
     drift.push(`${slug}/index.html is out of date`);
     if (write) { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, page); }

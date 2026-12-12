@@ -9,8 +9,6 @@ header.top { padding-top: 22px; padding-bottom: 8px; }
 @container top (min-width: 900px) { header.top .brand { min-width: 160px; } }
 header.top .top-r { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
 
-/* the sections: eight in the header, beside the mark (glyphs, then names as the header gets wide), every other page in the menu at the far end; on a phone
-   the sections are the bar at the foot of the window */
 header.top .top-r { flex: 1 1 auto; margin-left: 14px; }
 .sn { display: flex; align-items: center; gap: 2px; flex: 1 1 auto; min-width: 0; }
 header.top .sn > .sm { margin-left: auto; }
@@ -68,7 +66,6 @@ html[data-sec] .sn .sm:not([open]) > summary.here { color: inherit; background: 
   .sn[data-owed] > a[href="/rewards/"]::after, .sn > a > .bd { left: auto; right: 4px; top: 9px; }      /* a dot at the name's corner: the glyph's corner is where the name now is */
 }
 
-/* Leave room for More and the account chip at the narrow end of each layout. */
 @container top (min-width: 540px) and (max-width: 659px) {
   header.top .brand :is(b, i) { display: none; }
   header.top .top-r { margin-left: 4px; gap: 2px; }

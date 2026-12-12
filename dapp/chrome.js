@@ -1,6 +1,25 @@
 (() => {
   for (const m of document.querySelectorAll('.sm, .sn-earn')) {
-    const shut = () => { m.open = false; };
+    let closeTimer;
+    const shut = () => { clearTimeout(closeTimer); m.open = false; };
+    if (m.classList.contains('sn-earn')) {
+      m.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(closeTimer);
+        m.open = true;
+      });
+      m.addEventListener('pointerleave', e => {
+        if (e.pointerType !== 'mouse') return;
+        // Give the pointer time to cross the gap between Earn and its links.
+        closeTimer = setTimeout(() => {
+          if (!m.querySelector(':focus-visible')) shut();
+        }, 150);
+      });
+      m.querySelector('summary').addEventListener('click', e => {
+        // A mouse click immediately after hover should leave the links available.
+        if (e.pointerType === 'mouse' && m.open) e.preventDefault();
+      });
+    }
     document.addEventListener('click', (e) => { if (m.open && !m.contains(e.target)) shut(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.open) { shut(); m.querySelector('summary').focus(); } });
     m.addEventListener('focusout', (e) => { if (e.relatedTarget && !m.contains(e.relatedTarget)) shut(); });

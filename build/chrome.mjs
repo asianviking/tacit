@@ -95,7 +95,16 @@ export function navHtml(key) {
         <a href="/tac/?v=stake#private">Stake</a>
       </div>
     </details>`;
-  const main = MAIN.map(([k, href, name]) => `<a href="${href}" title="${name}"${here(key, k)}>${svg(k)}<span>${name}</span></a>${k === 'swap' ? '\n    ' + earn : ''}`).join('\n    ');
+  const payments = [['send', 'Send'], ['request', 'Request'], ['claim', 'Send via link']];
+  const payLinks = (phone) => payments.slice(phone ? 1 : 0).map(([action, label]) =>
+    `<a${phone ? ' class="pr"' : ''} href="/swap/?action=${action}">${phone ? svg('payments') : ''}${label}</a>`).join('\n        ');
+  const pay = `<details class="sn-earn sn-pay">
+      <summary title="Pay" aria-label="Pay">${svg('payments')}<span>Pay</span></summary>
+      <div class="sn-earn-links">
+        ${payLinks(false)}
+      </div>
+    </details>`;
+  const main = MAIN.map(([k, href, name]) => k === 'payments' ? pay : `<a href="${href}" title="${name}"${here(key, k)}>${svg(k)}<span>${name}</span></a>${k === 'swap' ? '\n    ' + earn : ''}`).join('\n    ');
   const phone = MAIN.slice(BAR).map(([k, href, name]) => `<a class="pr" href="${href}"${here(key, k)}>${svg(k)}${name}</a>`).join('\n      ');
   const more = MORE.map(([g, l]) => `<p class="smg">${g}</p>\n      ${l.map(([k, href, name]) => `<a href="${href}"${here(key, k)}>${svg(k)}${name}</a>`).join('\n      ')}`).join('\n      ');
   const inMenu = MORE_ALL.some(([k]) => k === key);
@@ -105,6 +114,7 @@ export function navHtml(key) {
       <summary aria-label="More pages" title="More"${inMenu ? ' class="here"' : ''}>${svg('more')}</summary>
       <div class="sm-p">
       <a class="pr" href="/farm/"${here(key, 'defi')}>${svg('trade')}Earn</a>
+      ${payLinks(true)}
       ${phone}
       <hr class="pr">
       ${more}

@@ -6,18 +6,24 @@
       m.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse') return;
         clearTimeout(closeTimer);
+        for (const other of document.querySelectorAll('.sn-earn[open]')) {
+          if (other !== m) other.open = false;
+        }
         m.open = true;
       });
       m.addEventListener('pointerleave', e => {
         if (e.pointerType !== 'mouse') return;
-        // Give the pointer time to cross the gap between Earn and its links.
+        // Give the pointer time to cross the gap between the trigger and its links.
         closeTimer = setTimeout(() => {
           if (!m.querySelector(':focus-visible')) shut();
         }, 150);
       });
       m.querySelector('summary').addEventListener('click', e => {
         // A mouse click immediately after hover should leave the links available.
-        if (e.pointerType === 'mouse' && m.open) e.preventDefault();
+        if (e.pointerType === 'mouse' && m.open) {
+          e.preventDefault();
+          if (m.classList.contains('sn-pay')) m.querySelector('a').click();
+        }
       });
     }
     document.addEventListener('click', (e) => { if (m.open && !m.contains(e.target)) shut(); });
@@ -254,7 +260,7 @@
     "rewards": ["Rewards", "Your airdrop, your points and the leaderboard.", []]
   };
   // the More page's line for each page of the menu
-  const ABOUT = { '/farm/': 'Farm or stake TAC', '/#/chains': 'between Bitcoin and Ethereum: bridge TAC and more, swap BTC and ETH', '/vault/': 'against BTC or TAC', '/rewards/': 'airdrop, points, leaderboard',
+  const ABOUT = { '/swap/?action=request': 'Ask someone to pay you', '/swap/?action=claim': 'Create a claim link for shielded TAC on Bitcoin', '/farm/': 'Farm or stake TAC', '/#/chains': 'between Bitcoin and Ethereum: bridge TAC and more, swap BTC and ETH', '/vault/': 'against BTC or TAC', '/rewards/': 'airdrop, points, leaderboard',
     '/assets/': 'TAC, tETH, cBTC, cUSD and how each is backed', '/tac/': 'the Tacit chain: how it works, what it rests on', '/trade/tac/?src=menu': 'TAC: price, buy and sell, shield, stake, bridge', '/pay/': 'BTC, TAC and ETH paid privately from one key', '/bridge/': 'every way between Bitcoin and Ethereum', '/btc/': 'swap Bitcoin and ETH directly, either way',
     '/etch/': 'issue your own asset', '/shop/': 'addresses that start with zeros, for TAC', '/prove/': 'run a prover, send waiting settles', '/tasks/': 'small jobs paid in TAC', '/face/': 'buy TAC: the biggest buyer wins the address', '/praxis/': 'help build the key for smart contracts on Bitcoin', '/govern/': 'TAC holders signal on proposals, voting from Bitcoin or Ethereum', '/crowd/': 'everyone building and backing Tacit' };
   // the mock-up's addresses for what is a page, a sheet or another address here
@@ -340,7 +346,7 @@
     if (!home(a, nav)) return;
     const earning = a?.[0] === 'defi';
     document.querySelector('.sn-earn summary')?.classList.toggle('here', earning);
-    for (const link of document.querySelectorAll('.sn-earn-links a')) {
+    for (const link of document.querySelectorAll('.sn-earn:not(.sn-pay) .sn-earn-links a')) {
       if (earning && link.getAttribute('href') === SEC.defi[2].find(([id]) => id === a[1])?.[2]) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }

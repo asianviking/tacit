@@ -15294,7 +15294,13 @@ function hxUrl() {
   const u = new URLSearchParams(location.search), amt = u.get('amt');
   if (SWAP_PAGE) {
     const action = paymentAction();
-    const active = HX.tab === 'send' ? '/swap/?action=send' : '/swap/';
+    const paying = HX.tab === 'send';
+    const active = paying ? '/swap/?action=send' : '/swap/';
+    $('.sn-pay summary')?.classList.toggle('here', paying);
+    for (const link of $$('.sn-pay a, .sm-p a[href^="/swap/?action="]')) {
+      if (paying && link.getAttribute('href') === `/swap/?action=${action}`) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
     for (const link of $$('.sn > a[href^="/swap/"], .bn a[href^="/swap/"]')) {
       if (link.getAttribute('href') === active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');

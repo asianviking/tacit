@@ -392,8 +392,8 @@ function swapPage(write) {
   for (const [slug, title] of Object.entries(pages)) {
     const file = join(DAPP_DIR, slug, 'index.html');
     const page = template
-      .replace('rel="canonical" href="https://tacit.finance/"', `rel="canonical" href="https://tacit.finance/${slug}/"`)
-      .replace('property="og:url" content="https://tacit.finance/"', `property="og:url" content="https://tacit.finance/${slug}/"`)
+      .replace('rel="canonical" href="https://tacit.finance/"', `rel="canonical" href="https://tacit.finance/${slug}"`)
+      .replace('property="og:url" content="https://tacit.finance/"', `property="og:url" content="https://tacit.finance/${slug}"`)
       .replace('<title>tacit defi</title>', `<title>tacit ${title.toLowerCase()}</title>`)
       .replace('content="tacit defi"', `content="tacit ${title.toLowerCase()}"`)
       .replace(/<h1 id="hero-h">.*?<\/h1>/, `<h1 id="hero-h">${title}</h1>`);

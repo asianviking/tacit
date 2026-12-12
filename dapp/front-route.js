@@ -2,7 +2,7 @@
   var CLASSIC = '/classic.html';
   var TABS = ['wallet', 'holdings', 'transfer', 'discover', 'market', 'pool', 'farms', 'etch', 'factory', 'drops', 'claim',
     'about', 'mixer', 'confidential-pool', 'otc', 'cdp', 'csend', 'cswap', 'earn', 'points'];
-  var PAGES = ['sats', 'secret-sats', 'ceremony', 'tacit-v1', 'tac', 'trade', 'trade/tac', 'teth', 'cbtc', 'vault', 'pay', 'weld/stats', 'weld/keeper', 'pay/eth', 'swap', 'send', 'request', 'link', 'cross', 'shield', 'assets', 'rewards', 'bridge', 'discord', 'farm', 'spx',
+  var PAGES = ['sats', 'secret-sats', 'ceremony', 'tacit-v1', 'tac', 'trade', 'trade/tac', 'teth', 'cbtc', 'vault', 'pay', 'weld/stats', 'weld/keeper', 'pay/eth', 'assets', 'rewards', 'bridge', 'discord', 'farm', 'spx',
     'govern', 'gov', 'etch', 'nodes', 'fast', 'btc', 'help', 'build', 'shop', 'vanity', 'face', 'tasks', 'relay', 'splitter', 'recover', 'prove', 'chain', 'praxis', 'praxis/signet', 'starfish', 'starfish/docs', 'zombi', 'docs/btc', 'docs/chain'];
   var CLASSIC_HASH = /^#(?:(?:tab|recv|claim|dclaim|gate|tacit-invoice|amm)=|amm-?ceremony$)/;
   var CLASSIC_QUERY = ['ceremony', 'coordinator', 'amm', 'ammceremony'];
@@ -25,18 +25,20 @@
     if (seg === 'vault/tac') return away('/vault/' + q + h);
     if (seg === 'vault/btc') return away('/vault/' + q + (h && h !== '#' ? h : '#btc'));
     if (PAGES.indexOf(seg) !== -1 && !/\/$/.test(path)) return away('/' + seg + '/' + q + h);
-    if (/^\/(send|request|link|shield|cross)\/(index\.html)?$/.test(path)) return;
-    if (seg === 'swap' || path === '/swap/index.html') {
-      if (h === '#earn') return away('/' + q + '#farm/public');
-      if (h === '#bitcoin' || h === '#pool') {
+    var action = /^\/(swap|send|request|link|shield|cross)(?:\/(?:index\.html)?)?$/.exec(path);
+    if (action) {
+      document.documentElement.dataset.page = 'swap';
+      var clean = '/' + action[1];
+      if (clean === '/swap' && h === '#earn') return away('/' + q + '#farm/public');
+      if (clean === '/swap' && (h === '#bitcoin' || h === '#pool')) {
         var swap = new URLSearchParams(q);
         swap.set('from', swap.get('from') || 'tETH');
         swap.set('to', swap.get('to') || 'TAC');
         swap.set('from-at', 'btc');
         swap.set('to-at', 'btc');
         if (h === '#pool') swap.set('pool', '1');
-        history.replaceState(null, '', '/swap/?' + swap);
-      }
+        window.history.replaceState(null, '', clean + '?' + swap);
+      } else if (path !== clean) window.history.replaceState(null, '', clean + q + h);
       return;
     }
     if (seg === 'classic') return away(CLASSIC + q + h);

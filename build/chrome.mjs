@@ -66,7 +66,7 @@ const G = {
 const FILLED = new Set(['github', 'x', 'llama', 'discord', 'ethbeat']);
 const svg = (k) => `<svg viewBox="0 0 24 24"${FILLED.has(k) ? ' class="fill"' : ''} aria-hidden="true">${G[k]}</svg>`;
 
-const MAIN = [['portfolio', '/#portfolio', 'Portfolio'], ['tac', '/trade/tac/?src=menu', '$TAC'], ['swap', '/swap/', 'Swap'], ['payments', '/send/', 'Pay'], ['chains', '/#/chains', 'Bridge'], ['borrow', '/vault/', 'Borrow'], ['rewards', '/rewards/', 'Rewards']];
+const MAIN = [['portfolio', '/#portfolio', 'Portfolio'], ['tac', '/trade/tac/?src=menu', '$TAC'], ['swap', '/swap', 'Swap'], ['payments', '/send', 'Pay'], ['chains', '/#/chains', 'Bridge'], ['borrow', '/vault/', 'Borrow'], ['rewards', '/rewards/', 'Rewards']];
 // the menu in three short groups, each under its name; every way between the chains (the Bridge page, BTC ⇄ ETH) is the Bridge section's
 const MORE = [
   ['Yours', [['assets', '/assets/', 'Assets'], ['chain', '/tac/', 'Tacit chain'], ['pay', '/pay/', 'Pay pool']]],
@@ -86,7 +86,7 @@ export function navHtml(key) {
       </div>
     </details>`;
   const earn = dropdown('Earn', 'trade', [['/farm/', 'Farm'], ['/tac/?v=stake#private', 'Stake']]);
-  const payments = [['/request/', 'Request'], ['/link/', 'Send via link']];
+  const payments = [['/request', 'Request'], ['/link', 'Send via link']];
   const main = MAIN.map(([k, href, name]) => {
     if (k === 'payments') return dropdown(name, k, [[href, 'Send'], ...payments]);
     const link = `<a href="${href}" title="${name}"${here(key, k)}>${svg(k)}<span>${name}</span></a>`;

@@ -3164,8 +3164,8 @@ const SECV = { hash: '' };
 const PF_HUE = { private: 'var(--blue)', pay: 'var(--green)', lp: 'var(--ok)', public: 'var(--faint)', bitcoin: 'var(--orange)' };
 const pfHeldGroups = (groups) => groups.filter((g) => PF_HUE[g.id] && Number.isFinite(g.usd) && g.usd > 0);
 const PF_FULL = { eth: 'Ether', btc: 'Bitcoin' };
-const PF_ACTS = { tac: [['Send', '/send/'], ['Bridge', '/#/chains/bridge'], ['Swap', '/swap/'], ['Stake', '/tac/?v=stake#private']], eth: [['Send', '/send/'], ['Make private', '/#card=shield'], ['Swap', '/swap/']],
-  btc: [['Send', '/send/'], ['Lock for cBTC', '/vault/#btc']], usd: [['Send', '/send/'], ['Move', '/#card=shield']] };
+const PF_ACTS = { tac: [['Send', '/send'], ['Bridge', '/#/chains/bridge'], ['Swap', '/swap'], ['Stake', '/tac/?v=stake#private']], eth: [['Send', '/send'], ['Make private', '/#card=shield'], ['Swap', '/swap']],
+  btc: [['Send', '/send'], ['Lock for cBTC', '/vault/#btc']], usd: [['Send', '/send'], ['Move', '/#card=shield']] };
 function pfPageView() {
   const groups = DASH.groups || [], w = DASH.worth, pf = byAsset(groups, { kind: dashKind });
   const isTac = (r) => r.key === 'tac' || r.key === 'tacpub', tacRows = groups.reduce((n, g) => n + g.rows.filter(isTac).length, 0);
@@ -13153,11 +13153,11 @@ function tbpLine(pub, notes) {
   if (!tbpOpen()) return '';
   const me = tbpOf(pub), units = Number(TBP.v.account?.units || 0), mine = Math.floor(Number(notes.reduce((s, n) => s + BigInt(n.amount), 0n)) / 1e5), back = tbpBack();
   if (me && TBP.joining) return html`<span class="hx-hv">Registering your tETH on Bitcoin…</span>`;
-  if (!me) return html`<span class="hx-hv">tETH held on Bitcoin earns TAC${tbpUntil()}: ${tbpSays(tbpRate(TBP.v, mine))}.${back?.open ? ` What you held there before ${back.first} earns for those days too, if you join by ${back.by}.` : ''} Joining shows Tacit’s points service the amounts of this wallet’s tETH notes on Bitcoin, and points are public. tETH put in the <a href="/swap/#pool">tETH/TAC pool</a> earns too.</span><span class="hx-do"><button class="link" type="button" data-btchold>Earn on my tETH</button></span>`;
+  if (!me) return html`<span class="hx-hv">tETH held on Bitcoin earns TAC${tbpUntil()}: ${tbpSays(tbpRate(TBP.v, mine))}.${back?.open ? ` What you held there before ${back.first} earns for those days too, if you join by ${back.by}.` : ''} Joining shows Tacit’s points service the amounts of this wallet’s tETH notes on Bitcoin, and points are public. tETH put in the <a href="/swap#pool">tETH/TAC pool</a> earns too.</span><span class="hx-do"><button class="link" type="button" data-btchold>Earn on my tETH</button></span>`;
   const credited = TBP.v.account?.creditedWei ? Number(BigInt(TBP.v.account.creditedWei) / 10n ** 14n) / 1e4 : 0, pend = me.pending || [];
   const proving = Number(TBP.v.account?.pending || 0) > 0 || notes.some((n) => pend.includes(xbId(n)) && !me.sent.includes(xbId(n)));
   const unsent = !TBP.sending && notes.some((n) => n.live !== false && !me.sent.includes(xbId(n)) && !pend.includes(xbId(n)));
-  return html`<span class="hx-hv">${units ? `Earning TAC${tbpUntil()} on ${fmt(BigInt(units) * 100_000n, 8, 3)} tETH held here (counted in steps of 0.001): ${tbpSays(tbpRate())}.${proving ? ' More starts once Bitcoin’s proof reaches it.' : ''}` : proving ? `Joined. Nothing more to do: your tETH starts earning once Bitcoin’s proof reaches it, usually within hours${tbpUntil() ? `, and earns${tbpUntil()}` : ''}.` : `Joined. Your tETH starts earning the day after it registers${tbpUntil() ? `, and earns${tbpUntil()}` : ''}.`}${back ? ` Days you held tETH there before ${back.first} are paid after ${back.by}.` : ''}${credited ? ` ${credited} TAC credited so far.` : ''}${unsent ? ' Newer notes register the next time you open this.' : ''} tETH put in the <a href="/swap/#pool">tETH/TAC pool</a> earns too.</span>${credited ? html`<span class="hx-do"><a class="link" href="#points">Claim your TAC</a></span>` : ''}`;
+  return html`<span class="hx-hv">${units ? `Earning TAC${tbpUntil()} on ${fmt(BigInt(units) * 100_000n, 8, 3)} tETH held here (counted in steps of 0.001): ${tbpSays(tbpRate())}.${proving ? ' More starts once Bitcoin’s proof reaches it.' : ''}` : proving ? `Joined. Nothing more to do: your tETH starts earning once Bitcoin’s proof reaches it, usually within hours${tbpUntil() ? `, and earns${tbpUntil()}` : ''}.` : `Joined. Your tETH starts earning the day after it registers${tbpUntil() ? `, and earns${tbpUntil()}` : ''}.`}${back ? ` Days you held tETH there before ${back.first} are paid after ${back.by}.` : ''}${credited ? ` ${credited} TAC credited so far.` : ''}${unsent ? ' Newer notes register the next time you open this.' : ''} tETH put in the <a href="/swap#pool">tETH/TAC pool</a> earns too.</span>${credited ? html`<span class="hx-do"><a class="link" href="#points">Claim your TAC</a></span>` : ''}`;
 }
 function hxHaveTb(el, pub, a = XA.teth) {
   const XB = xbOf(a), b = XB.pub === pub ? XB : null, looked = XB.asked === pub || !!b?.notes || xoJournaled(pub, a) || xbJournaled(pub, a);
@@ -15298,29 +15298,32 @@ function hxAskFromUrl() {
     const q = new URLSearchParams(p); q.delete('amt'); HX.swq = q.toString();
   } catch { }
 }
-const ACTION_PATH = { swap: '/swap/', send: '/send/', request: '/request/', claim: '/link/', bridge: '/cross/', shield: '/shield/' };
+const ACTION_PATH = { swap: '/swap', send: '/send', request: '/request', claim: '/link', bridge: '/cross', shield: '/shield' };
 function hxUrl() {
   let path = location.pathname;
   if (!history.replaceState) return;
   const u = new URLSearchParams(location.search), amt = u.get('amt');
+  const legacyAction = u.get('action');
   if (SWAP_PAGE) {
     const action = paymentAction();
-    path = ACTION_PATH[action] || '/swap/';
+    path = ACTION_PATH[action] || '/swap';
     const paying = HX.tab === 'send';
-    const active = paying ? '/send/' : '/swap/';
+    const active = paying ? '/send' : '/swap';
     $('.sn-pay summary')?.classList.toggle('here', paying);
-    for (const link of $$('.sn-pay a, .sm-p a[href="/request/"], .sm-p a[href="/link/"]')) {
+    for (const link of $$('.sn-pay a, .sm-p a[href="/request"], .sm-p a[href="/link"]')) {
       if (paying && link.getAttribute('href') === path) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    for (const link of $$('.sn > a[href^="/swap/"], .bn a[href="/swap/"], .bn a[href="/send/"]')) {
+    for (const link of $$('.sn > a[href^="/swap"], .bn a[href="/swap"], .bn a[href="/send"]')) {
       if (link.getAttribute('href') === active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
     u.delete('action');
     viewTitle();
   }
-  for (const k of HX_QK) u.delete(k);
+  if (!SWAP_PAGE || path === '/swap' || (path !== location.pathname && ACTION_PATH[legacyAction] !== path)) {
+    for (const k of HX_QK) u.delete(k);
+  }
   if (HX.tab === 'swap' && amt && (SWC.touched || SWC.url)) u.set('amt', amt);
   if (HX.tab === 'swap' && !HX.flow && HX.swq !== HX_SWQ0 && (SWC.touched || SWC.url)) {
     const c = new URLSearchParams(HX.swq);
@@ -15519,13 +15522,13 @@ function openPreviewApp(mode) {
       toast('Allow session storage to carry your inputs into the app.', true);
       return;
     }
-    location.assign(ACTION_PATH[action] || '/swap/');
+    location.assign(ACTION_PATH[action] || '/swap');
     return;
   }
   const p = SWC.card.params();
   if (!p.has('from')) p.set('from', 'ETH');
   if (!p.has('to')) p.set('to', 'TAC');
-  location.assign('/swap/?' + p);
+  location.assign('/swap?' + p);
 }
 function takePreview(action) {
   let saved;
@@ -16108,7 +16111,7 @@ function paintHx() {
     <p class="q" id="hx-alt" hidden></p>`;
   let body;
   if (m === 'swap') {
-    body = html`${SPXP || true ? '' : html`<p class="hx-btcl"><a href="/swap/#pool" data-btcpool><svg class="tk" aria-hidden="true"><use href="#tk-teth"/></svg><svg class="tk" aria-hidden="true"><use href="#tk-tac"/></svg>tETH and TAC on Bitcoin: swap or add liquidity <span aria-hidden="true">→</span></a></p>`}<div class="hx-swap" id="hx-swap"></div>`;
+    body = html`${SPXP || true ? '' : html`<p class="hx-btcl"><a href="/swap#pool" data-btcpool><svg class="tk" aria-hidden="true"><use href="#tk-teth"/></svg><svg class="tk" aria-hidden="true"><use href="#tk-tac"/></svg>tETH and TAC on Bitcoin: swap or add liquidity <span aria-hidden="true">→</span></a></p>`}<div class="hx-swap" id="hx-swap"></div>`;
   } else if (m === 'bridge') {
     const viaK = HX.via && !SPXP ? hxViaKey() : null, all = hxGroups('bridge');
     const groups = viaK === 'shield' ? [...all.filter(([, , p]) => p === 'bitcoin'), ['Wallet', HX_VIA_WALLET.filter((k) => HX_SH[k]).map((k) => [k, HX_SH[k].u, HX_SH[k].ic, 6, HX_SH[k].name]), 'wallet']]
@@ -16641,8 +16644,7 @@ if (plainHome) hxSetTab('swap');
 hxRecall();
 if (plainHome && !HX_HEAD.some(([key]) => key === hxTabKey())) hxSetTab('swap');
 if (SWAP_PAGE) {
-  const route = location.pathname.replace(/index\.html$/, '');
-  const action = Object.keys(ACTION_PATH).find(k => k !== 'swap' && ACTION_PATH[k] === route)
+  const action = Object.keys(ACTION_PATH).find(k => k !== 'swap' && ACTION_PATH[k] === location.pathname)
     || new URLSearchParams(location.search).get('action');
   if (action === 'request' || action === 'claim') {
     hxSetTab('send');

@@ -258,13 +258,14 @@
     "rewards": ["Rewards", "Your airdrop, your points and the leaderboard.", []]
   };
   // the More page's line for each page of the menu
-  const ABOUT = { '/request/': 'Ask someone to pay you', '/link/': 'Create a claim link for shielded TAC on Bitcoin', '/farm/': 'Farm or stake TAC', '/#/chains': 'between Bitcoin and Ethereum: bridge TAC and more, swap BTC and ETH', '/vault/': 'against BTC or TAC', '/rewards/': 'airdrop, points, leaderboard',
+  const ABOUT = { '/request': 'Ask someone to pay you', '/link': 'Create a claim link for shielded TAC on Bitcoin', '/farm/': 'Farm or stake TAC', '/#/chains': 'between Bitcoin and Ethereum: bridge TAC and more, swap BTC and ETH', '/vault/': 'against BTC or TAC', '/rewards/': 'airdrop, points, leaderboard',
     '/assets/': 'TAC, tETH, cBTC, cUSD and how each is backed', '/tac/': 'the Tacit chain: how it works, what it rests on', '/trade/tac/?src=menu': 'TAC: price, buy and sell, shield, stake, bridge', '/pay/': 'BTC, TAC and ETH paid privately from one key', '/bridge/': 'every way between Bitcoin and Ethereum', '/btc/': 'swap Bitcoin and ETH directly, either way',
     '/etch/': 'issue your own asset', '/shop/': 'addresses that start with zeros, for TAC', '/prove/': 'run a prover, send waiting settles', '/tasks/': 'small jobs paid in TAC', '/face/': 'buy TAC: the biggest buyer wins the address', '/praxis/': 'help build the key for smart contracts on Bitcoin', '/govern/': 'TAC holders signal on proposals, voting from Bitcoin or Ethereum', '/crowd/': 'everyone building and backing Tacit' };
   // the mock-up's addresses for what is a page, a sheet or another address here
   const ELSE = {
-    '#/payments': '/send/', '#/payments/send': '/send/',
-    '#/payments/request': '/request/', '#/payments/links': '/link/',
+    '#/defi': '/swap', '#/defi/swap': '/swap',
+    '#/payments': '/send', '#/payments/send': '/send',
+    '#/payments/request': '/request', '#/payments/links': '/link',
     '#/portfolio': '/#portfolio', '#/defi/earn': '/#card=earn', '#/borrow': '/vault/', '#/borrow/btc': '/vault/#btc', '#/borrow/tac': '/vault/', '#/rewards': '/rewards/', '#/more': '/#/menu', '#/activity': '/#activity',
     '#/account': '/#wallet', '#/account/wallet': '/#wallet', '#/account/addresses': '/#bitcoin/receive', '#/account/proofs': '/#prove-self' };
   const TAC_VIEW = { links: 'payments', stake: 'defi', notes: 'chains' };
@@ -272,7 +273,7 @@
   // (?in=tac, which TAC's own tabs carry), so the head over the page is the section the holder came through. Govern is the menu's page as it
   // always was, and TAC's Vote tab by the same mark: opened from the menu it has no section over it.
   const inTac = (view) => new URLSearchParams(location.search).get('in') === 'tac' && SEC.tac[2].some((v) => v[0] === view);
-  const HREF = { portfolio: '/#portfolio', payments: '/send/', defi: '/farm/', tac: '/trade/tac/?src=menu', chains: '/#/chains', borrow: '/vault/', rewards: '/rewards/', menu: '/#/menu' };
+  const HREF = { portfolio: '/#portfolio', payments: '/send', defi: '/farm/', tac: '/trade/tac/?src=menu', chains: '/#/chains', borrow: '/vault/', rewards: '/rewards/', menu: '/#/menu' };
   const main = document.querySelector('main');
   if (!main || !document.querySelector('.sn')) return;
   const front = () => location.pathname === '/' || location.pathname === '/index.html';
@@ -293,6 +294,14 @@
     return null;
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const forward = target => {
+    const next = new URL(target, location.origin);
+    const fixed = new Set(next.searchParams.keys());
+    for (const [key, value] of new URLSearchParams(location.search)) {
+      if (!fixed.has(key)) next.searchParams.append(key, value);
+    }
+    location.replace(next.href);
+  };
   const home = (a, nav) => {
     // TAC's page cut to a view reads its form from the address's part after #: one that came without it (a bookmark of the address the page had
     // rewritten, back or forward to it) gets the view's own, before the page reads it. Only on arriving: the page's own changes of address are its own.
@@ -302,7 +311,7 @@
     }
     if (!a || a[0] === 'menu' || !front()) return true;
     const href = SEC[a[0]][2].find((v) => v[0] === a[1])[2], u = new URL(href, location.href), v = u.searchParams.get('v');
-    if (u.pathname !== '/' || (v && new URLSearchParams(location.search).get('v') !== v)) { location.replace(href); return false; }
+    if (u.pathname !== '/' || (v && new URLSearchParams(location.search).get('v') !== v)) { forward(href); return false; }
     if (u.hash !== location.hash) history.replaceState(history.state, '', location.pathname + location.search + u.hash);
     return true;
   };
@@ -336,8 +345,8 @@
   document.addEventListener('click', (e) => { if (e.target.closest?.('#sec-head .sh-t a')) { pressed = true; setTimeout(() => { pressed = false; }, 400); } }, true);
   document.fonts?.ready.then(() => place(false));
   const sync = (nav = false) => {
-    if (front() && /^#\/defi(?:\/swap)?\/?$/.test(location.hash)) { location.replace('/swap/' + location.search); return; }
-    if (front() && ELSE[location.hash]) { location.replace(ELSE[location.hash]); return; }
+    const alias = front() && ELSE[location.hash.replace(/\/$/, '')];
+    if (alias) return forward(alias);
     const a = at();
     if (!home(a, nav)) return;
     const earning = a?.[0] === 'defi';

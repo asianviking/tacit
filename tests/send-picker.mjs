@@ -48,7 +48,7 @@ try {
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(`${BASE}swap/?action=send`, { waitUntil: 'commit' });
     await page.waitForSelector('#hx-panel .coin[data-pk="hx-sa"]', { timeout: 60000 });
-    ok(page.url() === BASE + 'send/', `${tag}: legacy action link resolves to /send/`);
+    ok(page.url() === BASE + 'send', `${tag}: legacy action link resolves to /send`);
     await sleep(800);
 
     // the place the coin is held in is where the picker opens, with a switch and the line on what that place is
@@ -118,7 +118,7 @@ try {
     await page.selectOption('#hx-sa', 'usdc');
     ok(!await page.$('#hx-panel .hx-sr') && await page.innerText('#hx-ask') === 'Request payment', `${tag}: one text action beneath Send`);
     await page.click('#hx-ask');
-    ok(await page.innerText('#hx-pay') === 'Send payment' && new URL(page.url()).pathname === '/request/', `${tag}: Request opens the request`);
+    ok(await page.innerText('#hx-pay') === 'Send payment' && new URL(page.url()).pathname === '/request', `${tag}: Request opens the request`);
     await page.click('#hx-pay');
     await page.selectOption('#hx-sa', 'wusdc');
     ok(!(await page.$('#hx-ask')), `${tag}: a wallet coin has no Request`);
@@ -127,7 +127,7 @@ try {
     await page.fill('#hx-rcpt', 'sample.wei');
     await page.click('#hx-claim');
     await page.waitForSelector('#tp-claim-amt');
-    ok(await page.inputValue('#tp-claim-amt') === '3' && new URL(page.url()).pathname === '/link/', `${tag}: TAC amount reaches the claim form`);
+    ok(await page.inputValue('#tp-claim-amt') === '3' && new URL(page.url()).pathname === '/link', `${tag}: TAC amount reaches the claim form`);
     await page.fill('#tp-claim-pin', '123456');
     await page.click('#hx-address');
     ok(await page.inputValue('#hx-rcpt') === 'sample.wei', `${tag}: direct recipient restored`);
@@ -135,7 +135,35 @@ try {
     ok(await page.inputValue('#tp-claim-pin') === '', `${tag}: PIN discarded on exit`);
     await page.reload();
     await page.waitForSelector('#tp-claim-amt');
-    ok(new URL(page.url()).pathname === '/link/', `${tag}: claim form survives a direct reload`);
+    ok(new URL(page.url()).pathname === '/link', `${tag}: claim form survives a direct reload`);
+    const go = async (old, path, selector) => {
+      await page.goto(BASE + old, { waitUntil: 'commit' });
+      await page.waitForURL(url => url.pathname === path, { timeout: 8000 });
+      await page.waitForSelector(selector, { timeout: 8000 });
+    };
+    for (const [action, path, selector] of [
+      ['send', '/send', '#hx-ask'], ['request', '/request', '#hx-pay'], ['claim', '/link', '#tp-claim-amt'],
+      ['bridge', '/cross', '#hx-tab-bridge[aria-selected=true]'], ['shield', '/shield', '#hx-tab-shield[aria-selected=true]'],
+    ]) {
+      await go(`swap/?action=${action}&src=a&src=b#keep`, path, selector);
+      ok(page.url() === BASE.slice(0, -1) + path + '?src=a&src=b#keep', `${tag}: legacy ${action} preserves query and hash`);
+      await page.reload();
+      await page.waitForSelector(selector);
+      ok(new URL(page.url()).pathname === path, `${tag}: ${path} reloads without a trailing slash`);
+    }
+    await go('?src=old&amt=2&asset=eth#/payments/request', '/request', '#hx-pay');
+    ok(new URL(page.url()).search === '?src=old&amt=2&asset=eth', `${tag}: Pay alias retains parameters`);
+    await page.evaluate(() => localStorage.setItem('tacit-swap-slip-v1', '100'));
+    await go('?from=ETH&to=TAC&amt=2#/defi/swap', '/swap', '#pay-coin');
+    ok(await page.inputValue('#amt') === '2' && await page.getAttribute('#slip [data-slip="100"]', 'aria-pressed') === 'true', `${tag}: swap link restores amount and saved slippage`);
+    await page.goto(BASE + '#card=send:eth&amt=1.25&to=sample.wei');
+    await page.waitForSelector('#hx-rcpt');
+    if (await page.isVisible('#swap-start')) {
+      await page.click('#swap-start');
+      await page.waitForURL(BASE + 'send');
+      await page.waitForSelector('#hx-rcpt');
+    }
+    ok(await page.inputValue('#hx-amt') === '1.25' && await page.inputValue('#hx-rcpt') === 'sample.wei' && !page.url().includes('sample.wei'), `${tag}: shared Send link carries its private draft`);
     ok(!errors.length, `${tag}: no page errors${errors.length ? ': ' + errors.slice(0, 2).join(' | ') : ''}`);
     await ctx.close();
   }

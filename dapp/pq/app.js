@@ -1,3 +1,4 @@
+import { paintWalletChip } from '/wallet-chip.js?cb=0ca37b02';
 // The /pq/ page: back an Ethereum account up to a post-quantum key in the PQ Recovery Registry (ERC-8543), change that key, and look
 // entries up. The phrase is made in this tab from the browser's random source, or is the person's Tacit PQ ID phrase (the passkey gives
 // its root, and the person types three of its words back from their copy). It is never stored, copied or sent: only the registration's
@@ -424,7 +425,7 @@ function checkPhrase() {
 
 // ── paint ──
 // Q-Day, the page's game, and the formation behind the page: loaded after the page is up, and quiet whenever words are on screen.
-const arcade = () => import('/pq/invaders.js?cb=6af59fae');
+const arcade = () => import('/pq/invaders.js?cb=547d0eba');
 const playQDay = () => arcade().then((m) => m.play(S.account, () => (S.account ? weiName(S.account) : ''))).catch(() => {});
 // On a phone the site's help button (a round button fixed at the bottom right) steps aside, as it already does while the page scrolls down,
 // whenever it would sit over a button or a field of this page: the Connect button above all, which it covers on the first screen. (Rows and
@@ -450,6 +451,7 @@ function paint() {
   document.documentElement.dataset.quiet = S.words || rotating() ? '1' : '';
   const chip = $('#wallet-chip');
   chip.hidden = false;
+  paintWalletChip(chip, S.account);
   $('#wallet-label').textContent = S.account ? short(S.account, 4) : 'Connect';
   $('#wallet-dot').className = S.account ? 'dot on' : 'dot';
   mount($('#p-make'), ...makePanel());

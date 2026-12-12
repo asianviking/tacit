@@ -1,3 +1,4 @@
+import { paintWalletChip } from '/wallet-chip.js?cb=0ca37b02';
 import { declinedWords } from '../wallet-prompts.js';
 import { tabKeyRead, tabKeyWrite, tabKeyClear, tabKeyWatch } from '../tab-key.js';
 
@@ -656,6 +657,7 @@ function renderIdentity() {
 
 function paintChip() {
   const pub = T?.wallet.pub;
+  paintWalletChip($('chip'), pubNow(), pub && T.wallet.mode === 'eth' ? T.ethWallet.state?.address : null);
   $('chip-dot').className = 'dot' + (pub ? ' on' : '');
   $('chip-label').textContent = pub ? short(T.wallet.address(), 6) : knownWallet() ? 'Open wallet' : 'Sign in';
   $('chip').setAttribute('aria-label', pub ? `Wallet ${T.wallet.address()}` : $('chip-label').textContent);

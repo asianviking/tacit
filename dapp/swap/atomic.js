@@ -118,6 +118,7 @@ export function bitcoinDoor({ notify, wallet, provider, getUx, onChange, busy = 
     load,
     get kept() { return !!bitcoin || !!tabKeyRead(); },
     get unlocked() { return !!bitcoin?.session.unlocked; },
+    get loginAddress() { return bitcoin?.session.unlocked ? bitcoin.session.key?.address : null; },
     get pubHex() { return bitcoin?.session.unlocked ? bitcoin.session.key?.pubHex || null : null; },
     async signIn() { await load(); await bitcoin.signIn(); },
     fund(o) { bitcoin?.fund(o); },

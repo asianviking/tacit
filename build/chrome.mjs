@@ -84,7 +84,7 @@ const here = (key, k) => (key === k ? ' aria-current="page"' : '');
 
 export function navHtml(key) {
   const dropdown = (name, icon, links) => `<details class="sn-earn${icon === 'payments' ? ' sn-pay' : ''}">
-      <summary title="${name}" aria-label="${name}">${svg(icon)}<span>${name}</span></summary>
+      <summary aria-label="${name}">${svg(icon)}<span>${name}</span></summary>
       <div class="sn-earn-links">
         ${links.map(([href, label]) => `<a href="${href}">${label}</a>`).join('\n        ')}
       </div>

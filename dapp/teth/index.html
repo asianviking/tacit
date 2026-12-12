@@ -24,13 +24,14 @@
 <link rel="preload" as="fetch" href="https://api.tacit.finance/farm/program?network=mainnet" crossorigin fetchpriority="low">
 <!-- preload-roots: /teth/app.js -->
 <!-- preload:begin -->
-<link rel="modulepreload" href="/teth/app.js?cb=8a4864d9">
+<link rel="modulepreload" href="/teth/app.js?cb=884cc8a1">
 <link rel="modulepreload" href="/relay-route.js?cb=8bd56cf2">
 <link rel="modulepreload" href="/private-route.js?cb=3ee09fd2">
 <link rel="modulepreload" href="/evm-pool-relays.js">
 <link rel="modulepreload" href="/trade/chart.js?cb=c0b1d232">
 <link rel="modulepreload" href="/trade/fmt.js?cb=172824e5">
-<link rel="modulepreload" href="/trade/connect.js?cb=c15e8f94">
+<link rel="modulepreload" href="/trade/connect.js?cb=1feea724">
+<link rel="modulepreload" href="/wallet-chip.js?cb=0ca37b02">
 <link rel="modulepreload" href="/walletconnect.js?cb=ee561a77">
 <link rel="modulepreload" href="/eth-nodes.js">
 <link rel="modulepreload" href="/wallet-prompts.js">
@@ -620,24 +621,22 @@ header.top :is(.trade-brand-mobile, .trade-wallet-avatar, .trade-tacit-wallet.ch
    into the pages (`npm run build`); a page keeps only its own tokens (--ink --mute --card --hair --hair-2 --orange --mono --spring)
    and its brand, chips and spacing. Nothing here is a size the page has to agree with: the header's width is read from the header. */
 
-header.top { position: relative; z-index: 30; container: top / inline-size; }
+header.top {
+  z-index: 30; container: top / inline-size;
+  --menu-radius: 20px;
+  --menu-padding: 6px;
+  --nav-open: 180ms cubic-bezier(.22,.8,.24,1);
+}
 /* one header on every page, so moving between a section's views (some are the front page, some pages of their own) moves nothing: the same height,
    and, where the sections are named, the same place for them whatever the page's label beside the mark */
-header.top { padding-top: 22px; padding-bottom: 8px; }
-@container top (min-width: 900px) { header.top .brand { min-width: 160px; } }
-header.top .top-r { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
-
-header.top .top-r { flex: 1 1 auto; margin-left: 14px; }
+header.top .top-r { flex: 1 1 auto; position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .sn { display: flex; align-items: center; gap: 2px; flex: 1 1 auto; min-width: 0; }
-header.top .sn > .sm { margin-left: auto; }
 .sn > a, .sn summary {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; flex: none;
   height: 40px; min-width: 40px; padding: 0 9px; border-radius: 12px; color: var(--mute);
-  font: 500 12.5px/1 var(--mono); text-decoration: none; list-style: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  font: 400 14px/1 var(--sans, var(--mono)); text-decoration: none; list-style: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
   transition: color .15s, background-color .15s, transform .25s var(--spring, ease);
 }
-/* the look's own rules each sit under the rule they restyle, at the same weight */
-.sn > a, .sn summary { font: 400 14px/1 var(--sans, var(--mono)); }
 .sn summary::-webkit-details-marker { display: none; }
 /* the menu is a <details>: a page's own rules for details and summary (a border, a "+", a margin) are not for it */
 header.top :is(.sm, .sn-earn) { margin: 0; padding: 0; border: 0; font: inherit; }
@@ -649,7 +648,7 @@ header.top :is(.sm, .sn-earn) > summary::before, header.top :is(.sm, .sn-earn) >
 .sn-earn { position: relative; }
 .sn-earn summary span { display: none; }
 .sn-earn[open] summary { background: var(--hair); color: var(--ink); }
-.sn-earn .sn-earn-links { right: auto; left: 0; min-width: 144px; transform-origin: top left; }
+.sn-earn .sn-earn-links { right: auto; left: 0; min-width: 166px; transform-origin: top left; }
 @container top (min-width: 540px) { .sn-earn { display: block; } }
 @container top (min-width: 900px) {
   .sn-earn summary svg { display: none; }
@@ -686,7 +685,7 @@ html[data-sec] .sn .sm:not([open]) > summary.here { color: inherit; background: 
 
 @container top (min-width: 540px) and (max-width: 659px) {
   header.top .brand :is(b, i) { display: none; }
-  header.top .top-r { margin-left: 4px; gap: 2px; }
+  header.top .top-r { gap: 2px; }
   header.top .sn { gap: 0; }
   header.top .chip:not(.act) { padding-inline: 9px; }
 }
@@ -843,15 +842,11 @@ html[data-sec="rewards/"] #find-h { display: none !important; }
 
 /* the menu: under the header's right edge, whatever the width */
 :is(.sm-p, .sn-earn-links) {
-  position: absolute; z-index: 5; top: calc(100% + 8px); right: 0; display: grid; gap: 1px; box-sizing: border-box;
-  width: max-content; min-width: 220px; max-width: calc(100vw - 32px); padding: 6px;
-  background: var(--card); border: 1px solid var(--hair-2, var(--hair)); border-radius: 16px;
-  box-shadow: 0 24px 48px -26px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.06);
-  transform-origin: 100% 0; animation: sm-in .16s ease-out;
+  position: absolute; z-index: 5; right: 0; display: grid; box-sizing: border-box;
+  width: max-content; min-width: 220px; max-width: calc(100vw - 32px);
+  transform-origin: 100% 0;
 }
-@keyframes sm-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
-:is(.sm-p, .sn-earn-links) a { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 42px; padding: 0 12px; border-radius: 10px; color: var(--ink); font: 400 13px/1 var(--mono); text-decoration: none; }
-:is(.sm-p, .sn-earn-links) a { font: 400 14px/1 var(--sans, var(--mono)); }
+:is(.sm-p, .sn-earn-links) a { display: flex; align-items: center; box-sizing: border-box; color: var(--ink); text-decoration: none; }
 :is(.sm-p, .sn-earn-links) a svg { width: 18px; height: 18px; color: var(--mute); }
 :is(.sm-p, .sn-earn-links) a[aria-current="page"] { background: var(--hair); }
 :is(.sm-p, .sn-earn-links) a:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
@@ -860,7 +855,6 @@ html[data-sec="rewards/"] #find-h { display: none !important; }
 .sm-p .smg:first-of-type { margin-top: 6px; }
 .sm-p .pr { display: flex; }
 @container top (min-width: 540px) { .sm-p .pr { display: none; } }
-@media (hover: hover) { :is(.sm-p, .sn-earn-links) a:hover { background: var(--hair); } }
 /* The glyph layer (glyphs.js). The field is fixed behind a page, so it is there wherever the page is scrolled to. It is behind everything, so a
    page's ground has to be on <html> for it to be seen: <body> keeps its own pattern and gives up only its colour. The menu's panel has Tacit's mark struck
    across its foot. Neither is there on a page the script leaves alone, or when the script does not load. */
@@ -868,7 +862,7 @@ canvas.gx-field { position: fixed; top: 0; left: 0; z-index: -1; max-width: 100%
 :root:has(> body > canvas.gx-field) { background-color: var(--paper, var(--bg)); }
 :root:has(> body > canvas.gx-field) > body { background-color: transparent; }
 .sm-p canvas.gx-stamp { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; opacity: .24; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { :is(.sm-p, .sn-earn-links) { animation: none; } .sn > a, .sn summary, header.top .chip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sn > a, .sn summary, header.top .chip { transition: none; } }
 
 /* a page with little on it still reaches the bottom of the window, so its footer is not left floating under a few lines (a page that sets a height for its own <main> keeps it) */
 :where(.shell > main) { min-height: calc(100vh - 300px); min-height: calc(100svh - 300px); }
@@ -938,8 +932,249 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
 @font-face { font-family: 'Instrument Serif Fallback T'; font-style: italic; src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('Tinos Italic'); size-adjust: 87.8%; ascent-override: 112.8%; descent-override: 35.3%; line-gap-override: 0%; }
 @font-face { font-family: 'Instrument Serif Fallback N'; src: local('Noto Serif'), local('NotoSerif'); size-adjust: 70.5%; ascent-override: 140.4%; descent-override: 44%; line-gap-override: 0%; }
 @font-face { font-family: 'Instrument Serif Fallback N'; font-style: italic; src: local('Noto Serif Italic'), local('NotoSerif-Italic'); size-adjust: 76.3%; ascent-override: 129.7%; descent-override: 40.6%; line-gap-override: 0%; }
+
+header.top:before{pointer-events:none;content:"";position:absolute;inset:0 -15px;z-index:-1;background:color-mix(in srgb,var(--paper,#141416) 92%,transparent);backdrop-filter:blur(18px);opacity:0;transition:opacity .18s}
+header.top[data-scroll]:before{opacity:1}
+header.top .sn-earn-links a[aria-current]{color:var(--ink);background:var(--hair)}
+@keyframes show-nav{from{opacity:0;transform:translateY(-5px) scale(.975)}}
+@media(prefers-reduced-motion:reduce){header.top :is(.sn,.acm-p) *,header.top .acm-p,header.top::before,header.top .sn::after,.bn *{animation:none!important;transition:none!important}}
+:is(header.top .sn,.bn){--nav-active:#fff}
+@media(prefers-color-scheme:dark){
+  :is(header.top .sn,.bn){--nav-active:#2a2b31}
+}
+:root header.top .sn{position:relative;isolation:isolate}
+:root header.top .sn::after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;left:0;border-radius:999px;
+  width:var(--pill-width,0px);height:36px;transform:translateX(var(--pill-x,0px));
+  opacity:var(--pill-opacity,0);transition:opacity .15s ease-out;
+  background:var(--nav-active);box-shadow:0 1px 3px #0002,inset 0 1px #ffffff12;
+}
+
+:root header.top{
+  position:sticky;top:0;padding-block:16px;isolation:isolate;
+  width:min(1120px,calc(100vw - 32px));max-width:none;
+  margin-inline:calc(50% - min(560px,50vw - 16px));
+  gap:0;box-sizing:border-box;min-height:76px;
+}
+:root header.top .brand{
+  flex:0 0 var(--logo-space,180px);min-width:0;gap:8px;
+  white-space:nowrap;align-items:center;
+}
+:root header.top .brand .tk{width:30px;height:30px;flex:none}
+:root header.top .brand b{font:italic 400 30px/1 NavSerif,serif;letter-spacing:-.01em}
+:root header.top .top-r{margin-left:0;justify-content:flex-end}
+:root header.top .sn{justify-content:flex-start}
+header.top .sn:has(.sa:not([hidden])){--nav-tools:92px}
+:root header.top .sn>a:first-child{
+  margin-left:clamp(0px,50cqw - var(--logo-space,180px) - var(--links-width,292px)/2,100% - var(--links-width,292px) - var(--nav-tools,50px));
+}
+:root header.top .sn>a[href="/rewards/"]{margin-right:0}
+:root header.top .sn>.sm{margin-left:auto}
+@container top (max-width:679px){
+  :root header.top :is(.brand,.sn){--logo-space:104px}
+  :root header.top .brand i{display:none}
+}
+@container top (min-width:540px) and (max-width:659px){
+  :root header.top :is(.brand,.sn){--logo-space:38px}
+}
+@container top (max-width:539px){
+  :root header.top :is(.brand,.sn){--logo-space:auto}
+}
+@container top (min-width:350px) and (max-width:539px){
+  :root header.top .brand i:not(.trade-brand-desktop){display:inline}
+}
+@font-face{font-family:NavSerif;src:url(/fonts/instrument-serif-400i-latin.woff2) format("woff2");font-style:italic}
+@font-face{font-family:NavSans;src:url(/fonts/schibsted-grotesk-latin.woff2) format("woff2");font-weight:400 600}
+:root header.top .sn :is(a,summary){font-family:NavSans,sans-serif;letter-spacing:normal}
+:root header.top .brand i{font:400 12px/1 NavSans,sans-serif;letter-spacing:.1em}
+@container top (min-width:540px) and (max-width:799px){
+  :root header.top .sn>a,:root header.top .sn summary{min-width:36px;padding-inline:6px}
+  :root header.top .top-r>.chip:not(.act){min-width:0;max-width:clamp(96px,50cqw - 172px,150px);padding-inline:8px}
+}
+@container top (min-width:900px) and (max-width:959px){
+  :root header.top .top-r>.chip:not(.act){min-width:0;max-width:180px;padding-inline:9px}
+}
+@container top (max-width:539px){
+  :root header.top .brand{max-width:calc(100cqw - 156px)}
+  :root header.top .brand i{overflow:hidden;text-overflow:ellipsis}
+}
+@container top (min-width:540px) and (max-width:659px){
+  :root header.top .chip .wide{display:none}
+  :root header.top .chip .narrow{display:inline}
+}
+@container top (min-width:540px){
+  :root header.top .sn{flex:1 1 0%;min-width:calc(var(--links-width,292px) + var(--nav-tools,50px))}
+}
+:root header.top .top-r>:is(#act,#hold-tot){flex:none}
+:root header.top .top-r>#hold-tot{max-width:none}
+:root header.top #wallet{padding-inline:10px;gap:6px;max-width:100%}
+@container top (min-width:900px) and (max-width:1059px){
+  :root header.top .top-r:has(#hold-tot:not([hidden]),#act:not([hidden]),.account-avatar) .sn>a,
+  :root header.top .top-r:has(#hold-tot:not([hidden]),#act:not([hidden]),.account-avatar) .sn>.sn-earn>summary{padding-inline:6px}
+}
+@container top (max-width:379px) or (min-width:540px) and (max-width:799px){
+  :root header.top .top-r{gap:3px}
+  :root header.top .top-r>:is(#hold-tot,#wallet),:root header.top #acct #wallet{padding-inline:6px}
+}
+@container top (min-width:680px) and (max-width:799px){
+  :root header.top :is(.brand,.sn){--logo-space:124px}
+}
+@container top (max-width:329px){
+  :root header.top:has(#act:not([hidden])) .brand b{display:none}
+}
+@container top (min-width:540px) and (max-width:599px){
+  :root header.top .top-r:has(#act:not([hidden])) .sn{gap:0;min-width:calc(var(--links-width) + 40px)}
+  :root header.top .top-r:has(#act:not([hidden])) .sn>a{min-width:32px;width:32px}
+}
+header.top .sn::before{content:"";position:absolute;pointer-events:none;z-index:-1;border-radius:999px}
+:root header.top .sn>a:not(.sa),:root header.top .sn .sn-earn>summary{
+  transform:none;background:transparent;border-radius:999px;transition:color .15s ease-out;
+}
+@container top (min-width:900px){
+  header.top .sn{gap:0;--links-width:506px}
+  header.top .sn::before{left:var(--track-x);width:var(--track-width);height:44px;background:var(--card)}
+  header.top .sn>a:not(.sa),header.top .sn .sn-earn>summary{height:44px;padding-inline:12px}
+  :root header.top .sn>a:first-child{padding-left:16px}
+  header.top .sn>a[href="/rewards/"]{padding-right:16px}
+}
+header.top .chip,header.top .sn .sm summary{border-radius:30px}
+:root header.top .top-r :is(.sn-earn-links,.sm-p,.acm-p){
+  top:calc(100% + 8px);padding:var(--menu-padding);gap:1px;border-radius:var(--menu-radius);
+  background:var(--card);border:1px solid var(--hair);
+  box-shadow:0 16px 44px #0003,inset 0 1px #ffffff08;
+  animation:show-nav var(--nav-open);
+}
+header.top :is(.sm-p,.acm-p){max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain}
+header.top .sn-earn-links:before{content:"";position:absolute;inset:-9px 0 auto;height:9px}
+:root header.top :is(.sn-earn-links,.sm-p,.acm-p) :is(a,button){
+  min-height:40px;padding:0 12px;gap:12px;border-radius:calc(var(--menu-radius) - var(--menu-padding));
+  font:400 14px/1 NavSans,sans-serif;transition:none;
+}
+header.top .acm-k{border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:4px}
+header.top .acm-k span{font-family:NavSans,sans-serif}
+@media(hover:hover){
+  :root header.top :is(.sn-earn-links,.sm-p,.acm-p) :is(a,button):hover{background:var(--hair)}
+}
+.bn a[aria-current]{border-radius:30px;background:var(--nav-active)}
+:root header.top #acct #wallet:has(>#wallet-avatar[src]){
+  width:44px;height:44px;padding:0;border-radius:50%;justify-content:center;
+}
+header.top #wallet:has(>#wallet-avatar[src]) :is(#wallet-dot,#wallet-label){display:none}
+html:not([data-wallet-masked]) header.top #wallet-avatar[src],
+html[data-wallet-masked] header.top #wallet-avatar[src]+#wallet-avatar-placeholder[src]{display:block}
+header.top #wallet .wallet-amount{display:none}
+@media(max-width:640px){header.top #acct-pop .acm-k a{display:none}}
+@media(min-width:641px){
+  header.top .top-r:has(#wallet-avatar[src])>#hold-tot{display:none}
+  @container top (width < 900px){
+    header.top #acct #wallet:has(>#wallet-avatar[src]){background:transparent;border:0;box-shadow:none}
+  }
+  html[data-wallet-masked] header.top #acct #wallet:has(>#wallet-avatar[src]){background:transparent;border:0;box-shadow:none}
+  header.top #wallet .wallet-avatar{
+    width:28px;height:28px;box-sizing:content-box;padding:3px;
+    border:1px solid var(--hair);background:var(--card);
+  }
+  header.top #wallet:hover .wallet-avatar{border-color:var(--mute)}
+}
+@container top (min-width:900px){
+  :root:not([data-wallet-masked]) header.top #acct #wallet:has(>#wallet-avatar[src]){
+    width:auto;min-height:36px;height:36px;padding:0 6px 0 12px;gap:7px;
+    border-radius:999px;
+  }
+  html:not([data-wallet-masked]) header.top #wallet:has(>#wallet-avatar[src]) .wallet-amount{
+    display:inline;font-variant-numeric:tabular-nums;
+  }
+  header.top #wallet #wallet-avatar{width:24px;height:24px;padding:0;border:0}
+}
+:root header.top .top-r>#hold-tot{
+  background:transparent;border:0;box-shadow:none;padding-inline:8px;min-height:44px;font-variant-numeric:tabular-nums;
+}
+@media(hover:hover){
+  header.top .top-r>#hold-tot:hover{text-decoration:underline;text-underline-offset:3px}
+}
+:root header.top .sn .sm[open]>summary,
+:root header.top .sn .sm>summary:focus-visible{
+  background:var(--nav-active);color:var(--ink);
+}
+@media(hover:hover){
+  :root header.top .sn .sm>summary:hover{background:var(--nav-active);color:var(--ink)}
+}
+header.top details:not([open])>:is(.sm-p,.sn-earn-links){display:none}
+header.top :is(.sm,.sn-earn)::details-content{content-visibility:visible}
+:root header.top .top-r :is(.sm-p,.acm-p,.sn-earn-links)[data-instant]{animation:none}
+header.top #acct-pop .acm-k a{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0;min-height:28px;border-radius:4px;background:none;
+  color:var(--mute);font:400 13px/1 NavSans,sans-serif;text-decoration:none;
+}
+header.top #acct-pop .acm-k a:after{
+  content:"";width:14px;height:14px;background:currentColor;
+  mask:url(/icons/lucide/chevron-down.svg) center/contain no-repeat;transform:rotate(-90deg);
+}
+header.top #acct-pop .acm-k a:is(:hover,:focus-visible){color:var(--ink);background:none}
+:root header.top .top-r .sm>.sm-p{
+  right:var(--menu-right,0);top:var(--menu-top,calc(100% + 8px));
+}
+:root header.top .top-r :is(.sm-p,.acm-p)[data-instant]{
+  align-content:start;interpolate-size:allow-keywords;
+  animation:menu-height var(--motion-resize-duration,180ms) var(--motion-resize-ease,ease-out);
+}
+@keyframes menu-height{
+  from{height:var(--previous-height);overflow:clip}
+  to{height:auto;overflow:clip}
+}
+
+header.top .chip:is(#wallet-chip, #wallet, #chip) {
+  font: 500 14px/1 NavSans, sans-serif;
+  border-radius: 999px;
+  gap: 7px;
+}
+:root header.top .chip:is(#wallet-chip, #wallet, #chip):has(>.account-avatar) {
+  position: relative;
+  padding-inline: 12px 6px;
+  height: 36px;
+  width: auto;
+}
+header.top .chip:has(>.account-avatar) :is(#wallet-label, #chip-label) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 18ch;
+}
+header.top .chip:has(>.account-avatar) .dot:not(.warn),
+header.top .chip:has(>#wallet-pfp) .account-avatar,
+header.top .chip[data-masked] #wallet-pfp { display: none; }
+header.top .chip :is(.account-avatar, #wallet-pfp) {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex: none;
+  image-rendering: pixelated;
+  order: 1;
+}
+header.top .chip[data-masked]:has(>#wallet-pfp) .account-avatar { display: block; }
+header.top .chip:has(>.account-avatar) #wallet-label .address-detail { display: none; }
+:root header.top .chip[data-masked] :is(#wallet-label, #chip-label) { display: none; }
+:root header.top .chip:is(#wallet-chip, #wallet, #chip)[data-masked]:has(>.account-avatar) { width: 36px; padding: 0; }
+
+header.top .chip:has(>.account-avatar) .dot.warn { position: absolute; right: 3px; top: 2px; z-index: 1; }
+@container top (max-width: 899px) {
+  header.top .chip:has(>.account-avatar) :is(#wallet-label, #chip-label) {
+    position: absolute; clip-path: inset(50%); width: 1px; height: 1px;
+  }
+  :root header.top .chip:is(#wallet-chip, #wallet, #chip):has(>.account-avatar) {
+    width: 44px; height: 44px; flex: none; padding: 0;
+  }
+  header.top .chip :is(.account-avatar, #wallet-pfp) { width: 32px; height: 32px; }
+}
+@media (max-width: 640px) {
+  header.top #wallet-chip[data-tacit-avatar] .account-avatar { display: none; }
+}
+@container top (max-width: 539px) {
+  header.top .sn::before, header.top .sn::after { display: none; }
+}
 </style>
-<script src="/chrome.js?cb=887a9d07" defer></script>
+<script src="/chrome.js?cb=2e4f869d" defer></script>
 <!-- chrome:head:end -->
 </head>
 <body>
@@ -966,7 +1201,7 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
           <a href="/#portfolio" title="Portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/><path d="M16 14h.01"/></svg><span>Portfolio</span></a>
           <a href="/trade/tac/?src=menu" title="$TAC"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.1 9.3h7.2"/><path d="M13 6.1L10 16.3Q10 17.9 13.3 17.2"/></svg><span>$TAC</span></a>
           <details class="sn-earn">
-            <summary title="DeFi" aria-label="DeFi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-6 4 4 7-8"/><path d="M15 7h5v5"/></svg><span>DeFi</span></summary>
+            <summary aria-label="DeFi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-6 4 4 7-8"/><path d="M15 7h5v5"/></svg><span>DeFi</span></summary>
             <div class="sn-earn-links">
               <a href="/shield">Shield</a>
               <a href="/swap">Swap</a>
@@ -975,7 +1210,7 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
             </div>
           </details>
           <details class="sn-earn sn-pay">
-            <summary title="Pay" aria-label="Pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg><span>Pay</span></summary>
+            <summary aria-label="Pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg><span>Pay</span></summary>
             <div class="sn-earn-links">
               <a href="/send">Send</a>
               <a href="/request">Request</a>
@@ -1144,6 +1379,6 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
   </nav>
   <!-- chrome:foot:end -->
 </div>
-<script type="module" src="/teth/app.js?cb=8a4864d9"></script>
+<script type="module" src="/teth/app.js?cb=884cc8a1"></script>
 </body>
 </html>

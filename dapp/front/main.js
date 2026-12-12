@@ -53,7 +53,8 @@ import { stepIn, stepOut, advanceOut, outPubs, discoverIn, unsearched, discoverE
 import { makeTacitSession } from '/tacit-session.js?cb=4636e436';
 import { actCsv, ACT_KEY, ACT_MAX, JOB_LABEL, ENDS, ended, listed as listedOf, activityHistory, actBridge, actOpen, actDone, makeJournal, makeFollow, makeOffers, makeRelayState, makePace, WAIT_WHY, OPENISH, ahead, fastItem, lookReplaced, landedHash, traceTx, guessSeen, REPLACED_TEXT } from '/activity.js?cb=ae939f76';
 import { mountActivityPreview } from '/activity-preview.js?cb=7aa373c2';
-import { maskedAvatarSeed, walletAvatarSrc, walletMasked, setWalletMasked } from '/wallet-avatar.js?cb=434041ab';
+import { avatarSeed, paintWalletChip, walletMasked, setWalletMasked } from '/wallet-chip.js?cb=0ca37b02';
+import { maskedAvatarSeed, walletAvatarSrc } from '/wallet-avatar.js?cb=ae13a909';
 import { backdropClose, mountMobilePicker, mountSheet } from '/sheet.js?cb=243e0ad1';
 import { esploraGet, esploraBtcRoute } from '/esplora-route.js';
 // background voucher requests use their own route fetch with no direct path: a request the route cannot carry fails and waits for the next tick
@@ -2491,7 +2492,7 @@ function walletSignIn(known, other) {
       ${remembered.map(([method, wallet]) => {
         const address = seenAddr(wallet);
         const name = address ? tacitShort(address) : 'Tacit wallet';
-        const avatar = walletAvatarSrc(wallet.address?.startsWith('0x') ? wallet.address : '0x' + wallet.pubHex.replace(/^0x/, ''));
+        const avatar = walletAvatarSrc(avatarSeed(wallet.pubHex, wallet.address));
         const [type, source] = ({
           eth: ['Ethereum wallet', short(wallet.address)],
           btc: ['Bitcoin wallet', short(wallet.address, 6)],
@@ -3062,7 +3063,8 @@ function btcSend(to, sats) {
 let walletAvatarAddress = null;
 function paintWallet() {
   try { hxPathPaint(); } catch { }
-  const avatarAddress = S.key ? S.acct?.address ?? null : null;
+  paintWalletChip($('#wallet'), S.key ? null : S.wallet);
+  const avatarAddress = avatarSeed(S.key?.pubHex, S.key?.address);
   if (avatarAddress !== walletAvatarAddress) {
     const avatar = $('#wallet-avatar');
     if (avatarAddress) {
@@ -3080,12 +3082,15 @@ function paintWallet() {
   mount($('#wallet-label'), S.key ? (S.key.tacit ? chipView(S.key.tacit) : html`Opening…`) : html`${knownWallet() || otherWallet() ? 'Open wallet' : S.address ? short(S.address) : 'Sign in'}`);
 }
 var ACM = { open: false };
+function accountItems() {
+  return [...$('#acct-pop').querySelectorAll('[role="menuitem"]')].filter(el => el.getClientRects().length);
+}
 function acctMenu(on, byKey = false) {
   const pop = $('#acct-pop'), chip = $('#wallet');
   on = !!on && !!S.key;
   ACM.open = on; pop.hidden = !on;
   if (S.key) { chip.setAttribute('aria-expanded', String(on)); chip.setAttribute('aria-controls', 'acct-pop'); } else { chip.removeAttribute('aria-expanded'); chip.removeAttribute('aria-controls'); }
-  if (on) { $('#acct-id').textContent = S.key.tacit ? short(S.key.tacit, 8) : 'tacit1…'; if (byKey) pop.querySelector('button')?.focus(); }
+  if (on) { $('#acct-id').textContent = S.key.tacit ? short(S.key.tacit, 8) : 'tacit1…'; if (byKey) accountItems()[0]?.focus(); }
 }
 function lockWallet() {
   if (midAction()) return;
@@ -3099,13 +3104,17 @@ $('#acct-pop').onclick = (e) => {
   const k = e.target.closest('[data-acct]')?.dataset.acct;
   if (!k) return;
   acctMenu(false); $('#wallet').focus({ preventScroll: true });
+  if (k === 'portfolio') {
+    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); openPortfolio(); }
+    return;
+  }
   if (k === 'wallet') openSheet('wallet', e); else if (k === 'addresses') openAddresses(); else if (k === 'receive') stealthInboxOpen().catch((e) => toast(errText(e), false)); else if (k === 'proofs') openLink('prove-self'); else if (k === 'out') lockWallet();
 };
 document.addEventListener('click', (e) => { if (ACM.open && !e.target.closest?.('#acct')) acctMenu(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ACM.open) { acctMenu(false); $('#wallet').focus(); } });
 $('#acct').addEventListener('keydown', (e) => {
   if (!ACM.open) return;
-  const items = [...$('#acct-pop').querySelectorAll('[role="menuitem"]')], i = items.indexOf(document.activeElement);
+  const items = accountItems(), i = items.indexOf(document.activeElement);
   const to = e.key === 'ArrowDown' ? items[(i + 1) % items.length] : e.key === 'ArrowUp' ? (i <= 0 ? items.at(-1) : items[i - 1]) : e.key === 'Home' ? items[0] : e.key === 'End' ? items.at(-1) : null;
   if (to) { e.preventDefault(); to.focus(); }
 });
@@ -3166,12 +3175,16 @@ const pfHeldGroups = (groups) => groups.filter((g) => PF_HUE[g.id] && Number.isF
 const PF_FULL = { eth: 'Ether', btc: 'Bitcoin' };
 const PF_ACTS = { tac: [['Send', '/send'], ['Bridge', '/#/chains/bridge'], ['Swap', '/swap'], ['Stake', '/tac/?v=stake#private']], eth: [['Send', '/send'], ['Make private', '/#card=shield'], ['Swap', '/swap']],
   btc: [['Send', '/send'], ['Lock for cBTC', '/vault/#btc']], usd: [['Send', '/send'], ['Move', '/#card=shield']] };
+function portfolioEmpty(w) {
+  return !!w && w.all === 0 && !wbReading && !!S.key && !!P.scan && !P.scan.reading &&
+    DASH.items?.every((it) => it.key === 'pts' || (!it.v && (!it.core || it.v != null)));
+}
 function pfPageView() {
   const groups = DASH.groups || [], w = DASH.worth, pf = byAsset(groups, { kind: dashKind });
   const isTac = (r) => r.key === 'tac' || r.key === 'tacpub', tacRows = groups.reduce((n, g) => n + g.rows.filter(isTac).length, 0);
   const row = (r) => wbRow({ ...r, delta: isTac(r) ? (tacRows === 1 ? DASH.delta?.tac : null) : DASH.delta?.[r.key] });
   const dot = (id) => html`<i style="background:${PF_HUE[id] || 'var(--faint)'}"></i>`;
-  const empty = !!w && w.all === 0 && !wbReading && !!S.key && !!P.scan && !P.scan.reading && !!DASH.items?.every((it) => it.key === 'pts' || (!it.v && (!it.core || it.v != null)));
+  const empty = portfolioEmpty(w);
   const held = pfHeldGroups(groups).filter((g) => g.usd >= 0.005);
   const total = html`<div class="ppg-card ppg-o1"><div class="ppg-lbl"><span role="heading" aria-level="2">Total</span>${w?.all > 0 ? html`<span>${w.priv >= w.all * 0.999 ? 'all private' : `${Math.round(w.priv / w.all * 100)}% private`}</span>` : ''}</div>
     ${w?.all > 0 ? html`<p class="ppg-big num">${usdFmt(w.all)}</p><div class="ppg-bar" aria-hidden="true">${held.map((g) => html`<i style="flex:${g.usd.toFixed(2)};background:${PF_HUE[g.id]}"></i>`)}</div><div class="ppg-tags">${held.map((g) => html`<span class="ppg-tag">${dot(g.id)}${g.name} ${usdFmt(g.usd)}</span>`)}</div>`
@@ -15417,7 +15430,7 @@ function swcBar(k) {
   const s = SWC_SECS[k];
   if (s) proveBar(q, typeof s === 'function' ? s() : s);
 }
-const swcLoad = () => (SWC.p ||= import('/swap/card.js?cb=f823b9a9').catch((e) => { SWC.p = null; throw e; }));
+const swcLoad = () => (SWC.p ||= import('/swap/card.js?cb=bcb0ea9d').catch((e) => { SWC.p = null; throw e; }));
 const hxActionWarm = () => { swcLoad().catch(() => {}); hxWarm(); hxWarmWrap(); };
 const LBT = { p: null, at: 0 };
 const lbToday = () => {
@@ -15752,7 +15765,9 @@ function mobilePortfolioSummary() {
 function paintHeaderTotal(summary) {
   const button = $('#hold-tot');
   const worth = DASH.id === dashId() ? DASH.worth : null;
-  const masked = !!summary && HMH.balanceHidden;
+  const masked = !!S.key && HMH.balanceHidden;
+  const amount = masked ? '****' : worth?.all > 0 ? usdFmt(worth.all) : portfolioEmpty(worth) ? '$0' : '-';
+  $('#wallet .wallet-amount').textContent = amount;
   button.hidden = !summary && !(worth?.all > 0);
   document.documentElement.toggleAttribute('data-wallet-masked', masked);
   $('b', button).textContent = masked ? '****' : summary?.amount ?? (worth ? usdFmt(worth.all) : '—');
@@ -15947,7 +15962,7 @@ function hxHomeInit() {
   });
   $('#mh-portfolio-value').onclick = () => {
     HMH.balanceHidden = !HMH.balanceHidden;
-    setWalletMasked(HMH.balancePub, HMH.balanceHidden);
+    setWalletMasked(HMH.balancePub, HMH.balanceHidden, S.key?.address);
     hxHomePaint();
     paintHomeActivity(listed());
   };

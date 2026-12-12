@@ -1,3 +1,4 @@
+import { paintWalletChip } from '/wallet-chip.js?cb=0ca37b02';
 // The network's other jobs on /prove/ (the Relay and Bitcoin tabs): advance Bitcoin's header relay, submit a
 // published proof, send a waiting settle from the open board, each from the visitor's own wallet, which pays the network fee and keeps any
 // fee the settle pays. Every call is permissionless on chain; no Tacit key touches this page. Moved here from the community ops page
@@ -161,6 +162,7 @@ const landed = (r) => r?.status === '0x1' || r?.status === 1;
 const txLink = (hash, label) => `<a href="https://etherscan.io/tx/${esc(hash)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
 function paintWallet() {
   $('#wallet-dot').classList.toggle('on', !!S.address);
+  paintWalletChip($('#wallet'), S.address);
   const label = $('#wallet-label');
   if (S.address) label.textContent = short(S.address);
   else label.innerHTML = '<span class="wide">Connect wallet</span><span class="narrow">Connect</span>';

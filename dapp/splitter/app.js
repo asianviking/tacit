@@ -1,3 +1,4 @@
+import { paintWalletChip } from '/wallet-chip.js?cb=0ca37b02';
 import '/relay-route.js?cb=8bd56cf2';
 // The tip splitter page: what an EthSplitter holds, who it pays and in what proportion, a button that sends the balance on, a form the owner
 // uses to change the list, and a form that deploys a new one. Reads go to Ethereum's public nodes, one after another; sends go through the
@@ -231,6 +232,7 @@ function paintAddr() { const i = $('#addr-in'); if (i && document.activeElement 
 function paintChip() {
   const chip = $('#wallet-chip'); if (!provider()) return;
   chip.hidden = false;
+  paintWalletChip(chip, S.account);
   $('#wallet-dot').className = `dot ${S.account ? 'on' : ''}`;
   $('#wallet-label').textContent = S.account ? `${short(S.account, 4)}${isOwner() ? ' · owner' : ''}` : 'Connect';
 }

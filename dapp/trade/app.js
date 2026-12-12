@@ -12,9 +12,10 @@ import { mountChart, fmtLocalStamp, fmtLocalTime } from '/trade/chart.js?cb=c0b1
 import { mountDepth } from '/trade/depth.js?cb=4f87419e';
 import { precisionPool, tacitPool, poolBook, perLevel, roundDown, CHART_STEPS } from '/trade/pools.js?cb=8f983ea2';
 import { readBook, planBuy as planBoardBuy, planSell as planBoardSell, refine as refineBoards, buildFill as buildBoardFill, BOARD_NAMES } from '/zboards.js?cb=e8d21aec';
-import { maskedAvatarSeed, walletAvatarSrc, walletMasked } from '/wallet-avatar.js?cb=434041ab';
+import { avatarSeed, walletMasked } from '/wallet-chip.js?cb=0ca37b02';
+import { maskedAvatarSeed, walletAvatarSrc } from '/wallet-avatar.js?cb=ae13a909';
 import { tabKeyRead } from '/tab-key.js?cb=18dd5b40';
-import { makeConnect, UserStopped } from '/trade/connect.js?cb=c15e8f94';
+import { makeConnect, UserStopped } from '/trade/connect.js?cb=1feea724';
 import { takeEarly, hedgedRpc, nodeHealth, shareReads } from '/trade/rpc.js';
 import { mountFarm } from '/trade/farm.js?cb=a9799094';
 import { mountLimit } from '/trade/limit.js?cb=3d1e1063';
@@ -856,8 +857,8 @@ function ethKeyFor(account) {
 // opened another way (the sheet's own sign-in, before a wallet was connected here, or with another wallet) is not the page wallet's to lock.
 let headerAvatarSeed = null;
 function paintTradeAvatar(key) {
-  const address = key ? bitcoin.session.evmAddress : null;
-  const seed = address && walletMasked(key.pubHex) ? maskedAvatarSeed : address;
+  const address = key ? avatarSeed(key.pubHex, W.account || key.address) : null;
+  const seed = address && walletMasked(W.account || key.pubHex) ? maskedAvatarSeed : address;
   const chip = $('#wallet-chip');
   chip.toggleAttribute('data-tacit-avatar', !!seed && !!W.account);
   chip.parentElement.toggleAttribute('data-tacit-wallet-link', !!seed && !W.account);

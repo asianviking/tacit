@@ -3,12 +3,13 @@
     let closeTimer;
     const shut = () => { clearTimeout(closeTimer); m.open = false; };
     if (m.classList.contains('sn-earn')) {
+      const panel = m.querySelector('.sn-earn-links');
+      m.addEventListener('toggle', () => { if (!m.open) panel.removeAttribute('data-instant'); });
       m.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse') return;
         clearTimeout(closeTimer);
-        for (const other of document.querySelectorAll('.sn-earn[open]')) {
-          if (other !== m) other.open = false;
-        }
+        const previous = document.querySelector('.sn-earn[open]');
+        if (previous && previous !== m) { previous.open = false; panel.setAttribute('data-instant', ''); }
         m.open = true;
       });
       m.addEventListener('pointerleave', e => {
@@ -29,6 +30,100 @@
     m.addEventListener('focusout', (e) => { if (e.relatedTarget && !m.contains(e.relatedTarget)) shut(); });
     m.addEventListener('click', (e) => { if (e.target.closest('a')) shut(); });
   }
+  const nav = document.querySelector('header.top');
+  const sn = nav?.querySelector('.sn');
+  if (!sn?.querySelector(':scope > a') || !window.ResizeObserver) return;
+  const more = nav.querySelector('.sm'), account = nav.querySelector('#acct-pop');
+  if (more && account) {
+    const menu = more.querySelector('.sm-p');
+    nav.addEventListener('mousedown', e => {
+      if (e.button === 0 && (more.open && e.target.closest('#wallet') || !account.hidden && e.target.closest('.sm>summary'))) e.preventDefault();
+    });
+    nav.addEventListener('click', e => {
+      const trigger = e.target.closest('.sm>summary,#wallet');
+      if (!trigger) return;
+      const toMore = trigger.matches('summary');
+      if (toMore ? more.open : !account.hidden) return;
+      const panel = toMore ? menu : account;
+      const height = (toMore ? account : menu).getBoundingClientRect().height;
+      panel.toggleAttribute('data-instant', height > 0);
+      panel.style.setProperty('--previous-height', height + 'px');
+      if (height) trigger.focus({ preventScroll: true });
+    }, true);
+  }
+  const links = [...sn.querySelectorAll(':scope > a:not(.sa),.sn-earn > summary')];
+  const set = (name, value) => sn.style.setProperty('--' + name, value + 'px');
+  const positions = new Map();
+  let animation, hovered, focused, active;
+  function layout() {
+    positions.clear();
+    if (links[0].offsetWidth) {
+      const gap = parseFloat(getComputedStyle(sn).columnGap) || 0;
+      set('links-width', links.reduce((w, link) => w + link.offsetWidth, gap * (links.length - 1)));
+      const origin = sn.getBoundingClientRect();
+      const boxes = links.map(link => link.getBoundingClientRect());
+      set('track-x', boxes[0].left - origin.left);
+      set('track-width', boxes.at(-1).right - boxes[0].left);
+      boxes.forEach(({ left, width }, i) => {
+        const inset = i === 0 ? 4 : 1;
+        positions.set(links[i], { x: left - origin.left + inset, width: width - inset - (i === links.length - 1 ? 4 : 1) });
+      });
+      if (more && account) {
+        const target = account.parentElement.getBoundingClientRect();
+        set('menu-right', origin.right - target.right);
+        set('menu-top', target.bottom - origin.top + 8);
+      }
+    }
+    update(false);
+  }
+  function update(animate = true) {
+    const el = focused || hovered || sn.querySelector('.sn-earn[open]>summary') || sn.querySelector('.sn>a[aria-current],.sn-earn>summary.here');
+    if (animate && active === el) return;
+    active = el;
+    sn.style.setProperty('--pill-opacity', positions.has(el) ? 1 : 0);
+    if (!positions.has(el)) return;
+    const { x, width } = positions.get(el);
+    const previous = getComputedStyle(sn, '::after');
+    const matrix = new DOMMatrix(previous.transform);
+    const oldWidth = parseFloat(previous.width) * matrix.a;
+    animation?.cancel();
+    set('pill-x', x);
+    set('pill-width', width);
+    if (animate && oldWidth && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      animation = sn.animate(
+        [
+          { transform: 'translateX(' + (matrix.e + (oldWidth - width) / 2) + 'px) scaleX(' + oldWidth / width + ')' },
+          { transform: 'translateX(' + x + 'px)' },
+        ],
+        { pseudoElement: '::after', duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)' },
+      );
+    }
+  }
+  const item = node => node?.closest?.('.sn-earn')?.querySelector('summary') || node?.closest?.('.sn>a:not(.sa)');
+  sn.addEventListener('pointerover', e => {
+    focused = null;
+    hovered = item(e.target);
+    update();
+  });
+  sn.addEventListener('pointerleave', () => { hovered = null; update(); });
+  sn.addEventListener('focusin', e => {
+    if (!e.target.matches(':focus-visible')) return;
+    focused = item(e.target);
+    update();
+  });
+  sn.addEventListener('focusout', e => { focused = item(e.relatedTarget); update(); });
+  new MutationObserver(() => update()).observe(sn, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['open', 'aria-current', 'class'],
+  });
+  const size = new ResizeObserver(layout);
+  for (const el of [nav, sn, ...links]) size.observe(el);
+  if (account) size.observe(account.parentElement);
+  const scroll = () => nav.toggleAttribute('data-scroll', window.scrollY > 6);
+  window.addEventListener('scroll', scroll, { passive: true });
+  scroll();
+  layout();
 })();
 
 (() => {

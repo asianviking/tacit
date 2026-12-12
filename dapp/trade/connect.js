@@ -1,3 +1,4 @@
+import { paintWalletChip } from '/wallet-chip.js?cb=0ca37b02';
 import { announceWalletConnect, wcSheets, WC_PROJECT_ID } from '/walletconnect.js?cb=ee561a77';
 import { makeWallet, UserStopped } from '/trade/wallet.js?cb=497e124b';
 import { overlay, esc } from '/trade/sheet.js?cb=dc9667e1';
@@ -49,6 +50,7 @@ export function makeConnect({ describe, name = 'tacit trade', rpc: read = rpc, r
   function renderChip() {
     const on = !!W.account, wrong = on && W.chain && W.chain !== '0x1';
     $('#wallet-dot').classList.toggle('on', on && !wrong && !connecting); $('#wallet-dot').classList.toggle('warn', !!wrong || connecting);
+    paintWalletChip($('#wallet-chip'), W.account);
     $('#wallet-label').textContent = on ? short(W.account, 4) : idle;
     $('#wallet-chip').setAttribute('aria-label', connecting ? 'Waiting for your wallet' : on ? `Wallet ${W.account}${wrong ? ', on another network' : ''}` : idle === 'Connect' ? 'Connect a wallet' : idle);
     $('#wallet-chip').toggleAttribute('aria-busy', connecting);

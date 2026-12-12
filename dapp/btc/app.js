@@ -1,8 +1,9 @@
+import { paintWalletChip } from '/wallet-chip.js?cb=0ca37b02';
 // The BTC and ETH page (/btc/): the swap card's Bitcoin and Ethereum lane on a page of its own (swap/atomic.js, mounted as the card mounts it), the providers of the
 // pair with what each takes and holds (swap/atomic-market.js, read with no wallet open), the visitor's own swaps with a copy of them to keep, and how to become a provider.
 //
 // A link names the way and the amount: /btc/?dir=e2b&amt=0.05 (or ?from=ETH&to=BTC&amt=0.05, as the front page's card writes it); the address follows the lane.
-import { makeAtomicLane, fmt, fmtMost } from '/swap/atomic.js?cb=63bf7e00';
+import { makeAtomicLane, fmt, fmtMost } from '/swap/atomic.js?cb=15720921';
 import { getUx as loadUx } from '/trade/poolux.js?cb=59d125e5';
 import { connectedInjected } from '/eth-nodes.js';
 import { esc } from '/trade/util.js?cb=9c8b4133';
@@ -254,12 +255,27 @@ const lane = makeAtomicLane({
 let tacitOf = null, tacitAsked = false;
 function paintChip() {
   const on = lane.unlocked, a = lane.address;
+  paintWalletChip($('wallet'), on ? lane.pubHex : null, lane.loginAddress);
   $('wallet-dot').className = `dot${on ? ' on' : ''}`;
   $('acct-id').textContent = a || '';
-  // the chip names the key by its tacit1 address, as the front page does (its first 16 characters and last 6)
+  const label = $('wallet-label');
+  const showId = (id) => {
+    const detail = document.createElement('span');
+    detail.className = 'address-detail';
+    detail.textContent = id.slice(8, 16);
+    label.replaceChildren(id.slice(0, 8), detail, '…' + id.slice(-6));
+  };
   if (!on) { $('acct-tacit').textContent = ''; tacitOf = null; tacitAsked = false; }
-  else if (!tacitAsked) { tacitAsked = true; Promise.resolve(lane.tacitAddress?.()).then((t) => { if (!lane.unlocked || lane.address !== a) return; tacitOf = t; if (t) { $('acct-tacit').textContent = t; $('wallet-label').textContent = `${t.slice(0, 16)}…${t.slice(-6)}`; } }, () => {}); }
-  $('wallet-label').textContent = on ? (tacitOf ? `${tacitOf.slice(0, 16)}…${tacitOf.slice(-6)}` : a ? `${a.slice(0, 6)}…${a.slice(-4)}` : 'Signed in') : 'Sign in';
+  else if (!tacitAsked) {
+    tacitAsked = true;
+    Promise.resolve(lane.tacitAddress?.()).then((t) => {
+      if (!lane.unlocked || lane.address !== a) return;
+      tacitOf = t;
+      if (t) { $('acct-tacit').textContent = t; showId(t); }
+    }, () => {});
+  }
+  if (tacitOf) showId(tacitOf);
+  else label.textContent = !on ? 'Sign in' : a ? a.slice(0, 6) + '…' + a.slice(-4) : 'Signed in';
   if (!on) { $('acct-pop').hidden = true; $('wallet').setAttribute('aria-expanded', 'false'); }
 }
 $('wallet').addEventListener('click', () => {

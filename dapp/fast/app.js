@@ -1,3 +1,4 @@
+import { paintWalletChip } from '/wallet-chip.js?cb=0ca37b02';
 import { openBtcWallet } from '/trade/btc-session.js?cb=bbff5514';
 import { isPasskeyAvailable } from '/prf-wallet.js';
 import { makeKeySession, signInSheet } from '/trade/key.js?cb=61751040';
@@ -98,7 +99,11 @@ const signIn = () => signInSheet(keyS, { why: 'Open your Tacit wallet to bridge 
 // the header's chip, as on the section's other tabs: Sign in opens the wallet; signed in, it says so and a press signs out
 {
   const chip = document.getElementById('wallet'), label = document.getElementById('wallet-label'), dot = document.getElementById('wallet-dot');
-  const paint = () => { const on = !!keyS.unlocked; label.textContent = on ? 'Signed in' : 'Sign in'; dot.className = `dot${on ? ' on' : ''}`; chip.title = on ? 'Sign out' : 'Open your Tacit wallet'; };
+  const paint = () => {
+    const on = !!keyS.unlocked;
+    paintWalletChip(chip, on ? keyS.key.pubHex : null, keyS.key?.address);
+    label.textContent = on ? 'Signed in' : 'Sign in'; dot.className = `dot${on ? ' on' : ''}`; chip.title = on ? 'Sign out' : 'Open your Tacit wallet';
+  };
   if (chip) { chip.addEventListener('click', () => { if (keyS.unlocked) keyS.lock(); else signIn().catch?.(() => {}); }); keyS.onChange(paint); paint(); }
 }
 const faces = new Map();

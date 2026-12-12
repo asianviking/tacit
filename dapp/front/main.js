@@ -10903,8 +10903,9 @@ const HX_SWQ0 = HX.swq;
 const HXM = { key: null, cb: null, amt: '', all: '' };
 const HX_TABS = [['swap', 'Swap'], ['bridge', 'Bridge'], ['send', 'Send'], ['earn', 'Earn'], ['borrow', 'Borrow']];
 const SWAP_PAGE = document.documentElement.dataset.page === 'swap';
-const HX_HEAD = SWAP_PAGE ? [['swap', 'Swap'], ['send', 'Send'], ['bridge', 'Bridge'], ['shield', 'Shield']] : [['shield', 'Shield'], ['swap', 'Swap'], ['send', 'Send'], ['earn', 'Earn'], ['more', 'More']];
-const HX_HEAD_W = SWAP_PAGE ? HX_HEAD.map(() => 1) : [110, 91, 87, 88, 88];
+const ACTION_TABS = SWAP_PAGE || location.pathname === '/';
+const HX_HEAD = ACTION_TABS ? [['swap', 'Swap'], ['send', 'Send'], ['bridge', 'Bridge'], ['shield', 'Shield']] : [['shield', 'Shield'], ['swap', 'Swap'], ['send', 'Send'], ['earn', 'Earn'], ['more', 'More']];
+const HX_HEAD_W = ACTION_TABS ? HX_HEAD.map(() => 1) : [110, 91, 87, 88, 88];
 const hxHeadVars = (i) => {
   const all = HX_HEAD_W.reduce((a, b) => a + b, 0), w = HX_HEAD_W[i] ?? 0, before = HX_HEAD_W.slice(0, Math.max(i, 0)).reduce((a, b) => a + b, 0);
   return [['--i', i], ['--bl', i < 0 ? -.2 : ((before + w * .3) / all).toFixed(4)], ['--bw', i < 0 ? .08 : (w * .4 / all).toFixed(4)]];
@@ -10925,7 +10926,7 @@ const spxKey = (k) => String(k).includes(SPX_A);
 const spxPooled = () => xtOf(`xp${SPX_A}`)?.pooled === true;
 const hxViaKey = () => (hxBrTo(HX.br) === 'private' ? 'shield' : HX_SH[HX.br]?.priv ? 'withdraw' : null);
 const hxHeadKey = () => (HX.tab === 'swap' ? HX.flow || 'swap' : HX.tab === 'bridge' && HX.via && hxViaKey() ? hxViaKey() : HX.tab === 'bridge' || HX.tab === 'borrow' ? 'more' : HX.tab);
-const hxTabKey = () => SWAP_PAGE && HX.tab === 'bridge' && !HX.via ? 'bridge' : (hxHeadKey() === 'withdraw' ? 'shield' : hxHeadKey());
+const hxTabKey = () => ACTION_TABS && HX.tab === 'bridge' && !HX.via ? 'bridge' : (hxHeadKey() === 'withdraw' ? 'shield' : hxHeadKey());
 const hxTabWord = (k, word) => (k === 'shield' && (DEPOSITS_PAUSED || hxHeadKey() === 'withdraw') ? 'Withdraw' : SPXP && k === 'more' ? 'Bridge' : word);
 function hxSetTab(k) {
   if (DEPOSITS_PAUSED && k === 'shield') k = 'withdraw';
@@ -13498,7 +13499,7 @@ function hxShareLink() {
 const hxShareSync = () => {
   const b = $('#hx-copy'), u = hxShareLink();
   if (b) b.hidden = !u;
-  if (!history.replaceState || !HX.routed || HX.tab === 'swap' || linkNow()) return;
+  if (homePreview() || !history.replaceState || !HX.routed || HX.tab === 'swap' || linkNow()) return;
   const h = u ? new URL(u).hash : /^#card=(earn|send|shield):/.test(location.hash) ? '' : location.hash;
   if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
 };
@@ -15472,17 +15473,56 @@ function hxEthSwap() {
 }
 function swcAsk() { if (SWC.ask && SWC.card?.busy) SWC.ask = null; else if (SWC.ask && SWC.card?.load(SWC.ask)) SWC.ask = null; }
 // The same card also runs in section views and the mobile wallet dialog.
-function homeSwapPreview() {
+function homePreview() {
   return location.pathname === '/' && !document.documentElement.dataset.sec &&
-    !PFP.on && !TACP.on && !transactionDialog.contains($('#hx')) && HX.tab === 'swap' && !HX.flow;
+    !PFP.on && !TACP.on && !transactionDialog.contains($('#hx')) && HX_HEAD.some(([key]) => key === hxTabKey()) &&
+    !(HX.tab === 'send' && HX.ask);
 }
-function openSwapApp() {
-  if (!SWC.card || !homeSwapPreview()) return;
+const PREVIEW_KEY = 'tacit-preview-v1';
+function openPreviewApp() {
+  if (!homePreview() || (HX.tab === 'swap' && !SWC.card)) return;
+  if (hxTabKey() !== 'swap') {
+    const action = hxTabKey();
+    const draft = HX.tab === 'swap' ? { flow: HX.flow, pair: SWC.card.params().toString() }
+      : HX.tab === 'send' ? { send: HX.send, rcpt: HX.rcpt, chain: HX.chain, amt: HX.amt }
+      : { br: HX.br, amt: HX.amt, via: HX.via };
+    // Only the current tab gets the draft. Never put recipients in a link.
+    try {
+      sessionStorage.setItem(PREVIEW_KEY, JSON.stringify({ action, draft, at: Date.now() }));
+    } catch {
+      toast('Allow session storage to carry your inputs into the app.', true);
+      return;
+    }
+    location.assign('/swap/?action=' + action);
+    return;
+  }
   const p = SWC.card.params();
   // The card omits its default symbols. Name both so a saved pair cannot override them.
   if (!p.has('from')) p.set('from', 'ETH');
   if (!p.has('to')) p.set('to', 'TAC');
   location.assign('/swap/?' + p);
+}
+function takePreview(action) {
+  let saved;
+  try {
+    const raw = sessionStorage.getItem(PREVIEW_KEY);
+    sessionStorage.removeItem(PREVIEW_KEY);
+    saved = JSON.parse(raw);
+  } catch { return; }
+  if (!saved?.draft || saved.action !== action || !Number.isFinite(saved.at) || Date.now() - saved.at > 60000) return;
+  const d = saved.draft;
+  if (action === 'shield' && d.pair) {
+    hxSetTab(d.flow === 'withdraw' ? 'withdraw' : 'shield');
+    SWC.ask = new URLSearchParams(d.pair);
+    return;
+  }
+  if (action === 'send' && hxSendList().some(([key]) => key === d.send)) {
+    HX.send = d.send; HX.sendPick = true; HX.rcpt = String(d.rcpt || '');
+    if (DEVICE_CHAINS.some(c => c.chainId === d.chain)) HX.chain = d.chain;
+  } else if ((action === 'bridge' || action === 'shield') && hxBrSources().includes(d.br)) {
+    hxSetTab('bridge'); HX.br = d.br; HX.placePick = true; HX.via = !!d.via;
+  } else return;
+  HX.amt = typeof d.amt === 'string' && /^[\d.,]{1,24}$/.test(d.amt) ? d.amt : '';
 }
 function hxSwap() {
   const put = () => { const s = $('#hx-swap'); if (s && s !== SWC.el) { s.replaceWith(SWC.el); SWC.card?.requote?.(); } swcFlow(); swcAsk(); hxLeadPaint(); };
@@ -15493,10 +15533,10 @@ function hxSwap() {
       SWC.el = Object.assign(document.createElement('div'), { id: 'hx-swap', className: 'hx-swap' });
       for (const ev of ['pointerdown', 'keydown']) SWC.el.addEventListener(ev, () => { SWC.touched = true; }, { once: true });
       SWC.el.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' || !e.target.matches('#amt, #a-amt') || !homeSwapPreview()) return;
+        if (e.key !== 'Enter' || !e.target.matches('#amt, #a-amt') || !homePreview()) return;
         e.preventDefault();
         e.stopPropagation();
-        openSwapApp();
+        openPreviewApp();
       }, true);
       SWC.card = m.mountSwapCard(SWC.el, {
         wallet: swcWallet, W: swcW, copy: (t, d) => copy(t, d), connect: (o) => (o?.key ? hxSignIn() : connect({ key: false }).catch((e) => { if (e?.code !== 4001 && !/cancel/i.test(e?.message || '')) toast(errText(e), true); })), getUx, recent: false, moves: hxMoves,
@@ -15603,7 +15643,7 @@ function hxHomeTitle() {
   if (title.textContent !== label) title.textContent = label;
   homeTransactionBack.hidden = !homeLauncher.hidden || !transactionDialog.hasAttribute('data-home-more');
   const panel = $('#hx-panel');
-  panel?.classList.toggle('swap-preview', homeSwapPreview());
+  panel?.classList.toggle('swap-preview', homePreview());
   if (transactionDialog.contains(panel)) {
     panel.removeAttribute('role');
     panel.removeAttribute('aria-labelledby');
@@ -15786,7 +15826,7 @@ function paintHomePrices(v = TPX.v) {
 function hxHomePaint() {
   if (!HMH.home) return;
   const depositRow = $('#mh-deposits');
-  $('#hx-panel')?.classList.toggle('swap-preview', homeSwapPreview());
+  $('#hx-panel')?.classList.toggle('swap-preview', homePreview());
   const on = hxHomeOn(), was = !HMH.home.hidden;
   const pub = S.key?.pubHex ?? null;
   if (pub !== HMH.balancePub) {
@@ -15907,6 +15947,7 @@ function hxHomeInit() {
 }
 
 function hxPickTab(k, focusIt) {
+  if (k === 'send' && ACTION_TABS && HX.tab !== 'send') HX.ask = false;
   if (SPXP && k === 'swap') { if (!spxPooled()) return; if (hxTabKey() !== 'swap') { hxKeepAmt(() => { hxSetTab('swap'); HX.q = null; SWC.ask = new URLSearchParams({ from: 'teth', to: SPX_A, private: 'both' }); }); paintHx(); if (focusIt) $('[data-hxm="swap"]')?.focus(); } return; }
   if (SPXP && (k === 'send' || k === 'more') && hxTabKey() !== k) { hxPreset(k === 'send' ? `send:xp${SPX_A}` : `bridge:xp${SPX_A}`, undefined, true); if (focusIt) $(`[data-hxm="${k}"]`)?.focus(); return; }
   if (HX.via && hxTabKey() === k) { hxSetTab(hxHeadKey()); paintHx(); return; }
@@ -15928,7 +15969,7 @@ function paintHx() {
   const hk = hxHeadKey(), tk = hxTabKey();
   const tab = ([k, label]) => html`<button type="button" role="tab" id="hx-tab-${k}" aria-controls="hx-panel" data-hxm="${k}" aria-selected="${tk === k}" tabindex="${tk === k ? 0 : -1}"${dot(k)}${SPXP && k === 'swap' && !spxPooled() ? html` data-off aria-disabled="true" title="Opens once a tETH / SPX pool is live"` : ''}><span class="w">${hxTabWord(k, label)}</span></button>`;
   const head = html`<div class="hx-h" role="tablist" aria-label="What to do" style="${hxHeadVars(HX_HEAD.findIndex(([k]) => k === tk)).map(([p, v]) => `${p}: ${v}`).join('; ')}; --n: ${HX_HEAD.length}; --cols: ${HX_HEAD_W.map((w) => `${w}fr`).join(' ')}">${HX_HEAD.map(tab)}</div>`;
-  const more = hk === 'more' && !SWAP_PAGE && !SPXP ? html`<div class="hx-mode hx-more" role="tablist" aria-label="Bridge or borrow">${HX_MORE.map(([k, t]) => html`<button type="button" role="tab" id="hx-tab-${k}" aria-controls="hx-panel" data-hxm="${k}" aria-selected="${String(HX.tab === k)}" tabindex="${HX.tab === k ? 0 : -1}"${dot(k)}>${t}</button>`)}</div>` : '';
+  const more = hk === 'more' && !ACTION_TABS && !SPXP ? html`<div class="hx-mode hx-more" role="tablist" aria-label="Bridge or borrow">${HX_MORE.map(([k, t]) => html`<button type="button" role="tab" id="hx-tab-${k}" aria-controls="hx-panel" data-hxm="${k}" aria-selected="${String(HX.tab === k)}" tabindex="${HX.tab === k ? 0 : -1}"${dot(k)}>${t}</button>`)}</div>` : '';
   const coin = (id, label, groups, cur) => {
     const all = groups.flatMap(([, l]) => l), [k0, u, ic] = all.find(([x]) => x === cur) || all[0];
     const opt = ([x, u2, ic2, , n]) => html`<option value="${x}" data-u="${u2}" data-ic="${ic2}" data-sub="${hxSubOf(id, x)}"${x === cur ? ' selected' : ''}>${n || u2}</option>`;
@@ -15961,7 +16002,7 @@ function paintHx() {
     <p class="q" id="hx-alt" hidden></p>`;
   let body;
   if (m === 'swap') {
-    body = html`${SPXP || true ? '' : html`<p class="hx-btcl"><a href="/swap/#pool" data-btcpool><svg class="tk" aria-hidden="true"><use href="#tk-teth"/></svg><svg class="tk" aria-hidden="true"><use href="#tk-tac"/></svg>tETH and TAC on Bitcoin: swap or add liquidity <span aria-hidden="true">→</span></a></p>`}<div class="hx-swap" id="hx-swap"></div><button type="button" class="go" id="swap-start">Get started</button>`;
+    body = html`${SPXP || true ? '' : html`<p class="hx-btcl"><a href="/swap/#pool" data-btcpool><svg class="tk" aria-hidden="true"><use href="#tk-teth"/></svg><svg class="tk" aria-hidden="true"><use href="#tk-tac"/></svg>tETH and TAC on Bitcoin: swap or add liquidity <span aria-hidden="true">→</span></a></p>`}<div class="hx-swap" id="hx-swap"></div>`;
   } else if (m === 'bridge') {
     const viaK = HX.via && !SPXP ? hxViaKey() : null, all = hxGroups('bridge');
     const groups = viaK === 'shield' ? [...all.filter(([, , p]) => p === 'bitcoin'), ['Wallet', HX_VIA_WALLET.filter((k) => HX_SH[k]).map((k) => [k, HX_SH[k].u, HX_SH[k].ic, 6, HX_SH[k].name]), 'wallet']]
@@ -16034,14 +16075,14 @@ function paintHx() {
       <p class="q" id="hx-ss-at" hidden></p>
       `;
   }
-  mount(el, html`${head}<div class="hx-b swc" id="hx-panel" role="tabpanel" aria-labelledby="hx-tab-${hk === 'more' ? HX.tab : tk}">${more}<p class="hx-lead" id="hx-lead"></p>${body}</div>`);
+  mount(el, html`${head}<div class="hx-b swc" id="hx-panel" role="tabpanel" aria-labelledby="hx-tab-${hk === 'more' ? HX.tab : tk}">${more}<p class="hx-lead" id="hx-lead"></p>${body}<button type="button" class="go" id="swap-start">Get started</button></div>`);
   hxWhereSync(); hxLeadPaint();
   if (m === 'borrow' && HX.bsrc === 'btc') hxBwHold();
   for (const c of $$('.coin[data-pk]:not(.one)', el)) {
     c.onclick = (e) => { e.preventDefault(); hxPick($('#' + c.dataset.pk), c, e.detail > 0); };
     c.onkeydown = (e) => { if (['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); hxPick($('#' + c.dataset.pk), c); } };
   }
-  $('#swap-start', el)?.addEventListener('click', openSwapApp);
+  $('#swap-start', el)?.addEventListener('click', openPreviewApp);
   for (const b of $$('[data-hxm]', el)) b.onclick = () => hxPickTab(b.dataset.hxm);
   for (const b of $$('[data-hxm="send"]', el)) for (const ev of ['pointerenter', 'pointerdown', 'focus']) b.addEventListener(ev, hxWarm, { once: true });
   for (const b of $$('[data-hxm="swap"], [data-hxm="shield"]', el)) for (const ev of ['pointerenter', 'pointerdown', 'focus']) b.addEventListener(ev, hxActionWarm, { once: true });
@@ -16064,7 +16105,10 @@ function paintHx() {
   if (HX.ss && $('#hx-ss-at')) { if (!HX.sending && HX.ss.dataset.k !== hxSsKey()) say(HX.ss, ''); $('#hx-ss-at').replaceWith(HX.ss); if (HX.ss.__bar) HX.ss.after(HX.ss.__bar); }
   if (HX.zapping || HX.sending) { const g = $('#hx-go'); if (g) { g.setAttribute('aria-busy', 'true'); g.disabled = true; } }
   $('#hx-bw-back')?.addEventListener('click', () => { HX.bwMore = false; paintHx(); });
-  const press = m === 'send' ? hxSendGo : hxGo;
+  const press = () => {
+    if (homePreview()) return openPreviewApp();
+    return m === 'send' ? hxSendGo() : hxGo();
+  };
   const enter = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); press(); } };
   $('#hx-amt')?.addEventListener('input', (e) => { HX.amt = e.target.value; HX.max = false; hxStatusIdle(); hxSelfOff(); hxTyped(); });
   $('#hx-amt')?.addEventListener('keydown', enter);
@@ -16476,10 +16520,11 @@ function hxSync() {
   if (HX.tab === 'bridge' && (hxHeldBr() !== HX.heldBr || HX.qPub !== (S.key?.pubHex || ''))) hxQuoteSoon();
 }
 hxRecall();
-if (location.pathname === '/' && !location.hash && !S.key) hxSetTab('swap');
+if (location.pathname === '/' && !location.hash) hxSetTab('swap');
 if (SWAP_PAGE) {
   const action = new URLSearchParams(location.search).get('action');
   hxSetTab(HX_HEAD.some(([key]) => key === action) ? action : 'swap');
+  takePreview(hxTabKey());
 }
 if (!SWAP_PAGE || hxTabKey() === 'swap') hxAskFromUrl();
 hxPromoStart();

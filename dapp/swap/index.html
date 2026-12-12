@@ -36,7 +36,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <!-- preload-roots: /front/main.js /storage-fallback.js /vendor/tacit-deps.min.js /prf-wallet.js /tacit-wallet-known.js /tab-key.js /tacit-address.js /bip352.js /evm-wallet.js /walletconnect.js /evm-account.js /evm-tx.js /tac-airdrop.js /evm-trade-venues.js /confidential-payout.js /address-id.js /address-view.js /wallet-balances.js /portfolio.js /trade/farm-read.js /bridge-all.js /lp-zap.js /lockmint-auto.js /auto-claim.js /farm-ops.js /relay-outcome.js /btc-borrow.js /bridge-out.js /bridge/track.js /bridge/runtime.js /bridge-in.js /bridge-tick.js /tacit-session.js /activity.js /pool-hint.js /own-node.js /swap/card.js /rescan-gate.js /pub-address.js | /weld/stats/read.js /tacit-chain-config.js | /confidential-pool-ux.js /confidential-deployments.js -->
 <!-- preload:begin -->
-<link rel="modulepreload" href="/front/main.js?cb=e1a47c6a">
+<link rel="modulepreload" href="/front/main.js?cb=28225349">
 <link rel="modulepreload" href="/storage-fallback.js">
 <link rel="modulepreload" href="/own-node.js?cb=ed1de110">
 <link rel="modulepreload" href="/eth-nodes.js">
@@ -1356,7 +1356,10 @@ html[data-page="tac"] :is(.hero, #dash, #how, #tac, .sx.pi), html:not([data-page
    the assets, then what waits on the holder, their positions and what they have earned. On a narrow window the columns fold into one, in that order. ── */
 html[data-view="portfolio"] :is(.hero, #dash, #how, #tac, .sx.pi, #sheet-tac), html:not([data-view="portfolio"]) #page-portfolio { display: none; }
 #hx-panel.swap-preview:not(:has(.atom)) #hx-lead,
+#hx-panel.swap-preview:has(#hx-swap:empty) #swap-start,
+#hx-panel.swap-preview [data-hxconnect],
 #hx-panel:not(.swap-preview) #swap-start,
+#hx-panel.swap-preview > :is(.act, .hx-sr, .rcpt, .hx-ack, .hx-have, .hx-pts, .hx-pos, .q, #hx-routes),
 #hx-panel.swap-preview #hx-swap :is(.act, .sw-foot, .rcpt, .steps, .recent, .payto, #to, #later, #hx-pts, #hx-have, #rows, #a-sent, #a-more) { display: none !important; }
 
 html[data-page="swap"] :is(.hero > :not(#hx), #dash, #how, #tac, .sx.pi) { display: none !important; }
@@ -3576,6 +3579,6 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
 
 <div class="toasts" id="toast-container" popover="manual"></div>
 
-<script type="module" src="/front/main.js?cb=e1a47c6a"></script>
+<script type="module" src="/front/main.js?cb=28225349"></script>
 </body>
 </html>

@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://ethereum-rpc.publicnode.com" crossorigin>
 <!-- preload-roots: /btc/app.js | | /swap/atomic-market.js -->
 <!-- preload:begin -->
-<link rel="modulepreload" href="/btc/app.js?cb=42bd42d4">
-<link rel="modulepreload" href="/swap/atomic.js?cb=7992c7c5">
+<link rel="modulepreload" href="/btc/app.js?cb=149046cd">
+<link rel="modulepreload" href="/swap/atomic.js?cb=28cb7975">
 <link rel="modulepreload" href="/trade/util.js?cb=9c8b4133">
 <link rel="modulepreload" href="/trade/rpc.js">
 <link rel="modulepreload" href="/rpc-body.js">
@@ -45,7 +45,7 @@
 <link rel="modulepreload" href="/btc/payout.js?cb=3b028d52">
 <link rel="modulepreload" href="/evm-account.js">
 <!-- preload:end -->
-<link rel="stylesheet" href="/swap/card.css?cb=5eb9581a">
+<link rel="stylesheet" href="/swap/card.css?cb=c9233f32">
 <style>
 @font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url('/fonts/ibm-plex-mono-400-latin.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-display: swap; src: url('/fonts/ibm-plex-mono-500-latin.woff2') format('woff2'); }
@@ -391,7 +391,8 @@ header.top :is(.sm, .sn-earn) > summary::before, header.top :is(.sm, .sn-earn) >
 @container top (min-width: 900px) {
   .sn-earn summary svg { display: none; }
   .sn-earn summary span { display: flex; align-items: center; gap: 7px; }
-  .sn-earn summary span::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  .sn-earn summary span::after { content: ''; display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle; background: currentColor; mask: url('/icons/lucide/chevron-down.svg') center / contain no-repeat; transition: transform .18s ease; }
+  .sn-earn[open] summary span::after { transform: rotate(180deg); }
 }
 .sn > a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sn > a[aria-current="page"], .sn summary.here, .sm[open] > summary { color: var(--ink); background: var(--hair); }
@@ -919,6 +920,6 @@ docker run -d --restart unless-stopped -v tacit-lp:/var/lib/tacit-fastbridge-lp 
 <link rel="modulepreload" href="/swap/atomic-probe.js?cb=2251820e">
 </template>
 <!-- warm:end -->
-<script type="module" src="/btc/app.js?cb=42bd42d4"></script>
+<script type="module" src="/btc/app.js?cb=149046cd"></script>
 </body>
 </html>

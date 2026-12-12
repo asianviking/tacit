@@ -16,7 +16,7 @@
 <script async src="/front-guard.js?cb=6924ffa7"></script>
 <script src="/front-route.js?cb=4ef33a70"></script>
 <script type="module" src="/px-strip.js?cb=a9d5dc44" async fetchpriority="high"></script>
-<link rel="preload" href="/swap/card.css?cb=5eb9581a" as="style">
+<link rel="preload" href="/swap/card.css?cb=c9233f32" as="style">
 <link rel="preload" href="/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-serif-400i-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +37,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <!-- preload-roots: /front/main.js /storage-fallback.js /vendor/tacit-deps.min.js /prf-wallet.js /tacit-wallet-known.js /tab-key.js /tacit-address.js /bip352.js /evm-wallet.js /walletconnect.js /evm-account.js /evm-tx.js /tac-airdrop.js /evm-trade-venues.js /confidential-payout.js /address-id.js /address-view.js /wallet-balances.js /portfolio.js /trade/farm-read.js /bridge-all.js /lp-zap.js /lockmint-auto.js /auto-claim.js /farm-ops.js /relay-outcome.js /btc-borrow.js /bridge-out.js /bridge/track.js /bridge/runtime.js /bridge-in.js /bridge-tick.js /tacit-session.js /activity.js /pool-hint.js /own-node.js /swap/card.js /rescan-gate.js /pub-address.js | /weld/stats/read.js /tacit-chain-config.js | /confidential-pool-ux.js /confidential-deployments.js -->
 <!-- preload:begin -->
-<link rel="modulepreload" href="/front/main.js?cb=878a9a2d">
+<link rel="modulepreload" href="/front/main.js?cb=658adc72">
 <link rel="modulepreload" href="/storage-fallback.js">
 <link rel="modulepreload" href="/own-node.js?cb=ed1de110">
 <link rel="modulepreload" href="/eth-nodes.js">
@@ -101,7 +101,7 @@
 <link rel="modulepreload" href="/private-route.js">
 <link rel="modulepreload" href="/evm-pool-relays.js">
 <link rel="modulepreload" href="/esplora-batch.js">
-<link rel="modulepreload" href="/swap/card.js?cb=83965cb0">
+<link rel="modulepreload" href="/swap/card.js?cb=2d519667">
 <link rel="modulepreload" href="/trade/wallet.js?cb=497e124b">
 <link rel="modulepreload" href="/trade/util.js?cb=9c8b4133">
 <link rel="modulepreload" href="/trade/fmt.js?cb=172824e5">
@@ -987,8 +987,9 @@ html.hx-pin .hw:not(:has(#hw-p:not([hidden]))) { opacity: 0; visibility: hidden;
 .tpx summary b { font-weight: 500; }
 .tpx summary .mute { font-size: 12px; }
 .tpx summary .more { margin-left: auto; font-size: 12px; color: var(--mute); }
-.tpx summary .more::after { content: ' ▾'; }
-.tpx[open] summary .more::after { content: ' ▴'; }
+.tpx summary .more::after, .w-acc summary::after, .farm > button::after, [data-hxmore="ways"]::after { content: ''; display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle; background: currentColor; mask: url('/icons/lucide/chevron-down.svg') center / contain no-repeat; transition: transform .18s ease; }
+.tpx summary .more::after, [data-hxmore="ways"]::after { margin-left: 4px; }
+.tpx[open] summary .more::after, .w-acc[open] summary::after, .farm.open > button::after, [data-hxmore="ways"][aria-expanded="true"]::after { transform: rotate(180deg); }
 @media (hover: hover) { .tpx summary:hover .more { color: var(--ink); } }
 .tpx table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tpx th, .tpx td { padding: 8px 12px; border-top: 1px solid var(--hair); vertical-align: top; }
@@ -1194,8 +1195,6 @@ a.btn { text-decoration: none; white-space: nowrap; }
 .farm { border-bottom: 1px solid var(--hair); }
 .farm > button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 8px; align-items: center; gap: 14px; width: 100%; padding: 16px 0;
   background: none; border: 0; cursor: pointer; text-align: left; }
-.farm > button::after { content: ''; width: 7px; height: 7px; border: solid var(--mute); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
-.farm.open > button::after { transform: translateY(2px) rotate(-135deg); }
 .farm > button:disabled::after { visibility: hidden; }
 .farm .name { font: 400 22px/1.1 var(--serif); }
 .farm .kind { display: block; font-size: 12px; color: var(--mute); margin-top: 3px; }
@@ -1291,8 +1290,7 @@ a.btn { text-decoration: none; white-space: nowrap; }
 .w-acc { border-top: 1px solid var(--hair); margin-top: 20px; }
 .w-acc summary { display: flex; justify-content: space-between; padding: 14px 0 6px; font-size: 12px; color: var(--mute); cursor: pointer; list-style: none; }
 .w-acc summary::-webkit-details-marker { display: none; }
-.w-acc summary::after { content: '▾'; }
-.w-acc[open] summary::after { content: '▴'; }
+
 .w-notes { margin-top: 8px; }
 .w-notes summary b { margin: 0 auto 0 8px; font-weight: 400; color: var(--ink); }
 .wnl { list-style: none; margin: 0; padding: 0 0 6px; }
@@ -2651,7 +2649,7 @@ dialog.mobile-drawer[data-sheet-exiting] { pointer-events: none; }
 </style>
 <link rel="stylesheet" href="/front/wallet.css?cb=d6c802b6">
 <!-- the hero tile is drawn with the swap card's parts (swap/card.js, which the Swap tab mounts): its styles, after the page's own -->
-<link rel="stylesheet" href="/swap/card.css?cb=5eb9581a" media="print">
+<link rel="stylesheet" href="/swap/card.css?cb=c9233f32" media="print">
 <!-- chrome:head:begin inline -->
 <style>
 /* The header's page links and the footer, as every page that wears them draws them. The markup is made by build/chrome.mjs and stamped
@@ -2694,7 +2692,8 @@ header.top :is(.sm, .sn-earn) > summary::before, header.top :is(.sm, .sn-earn) >
 @container top (min-width: 900px) {
   .sn-earn summary svg { display: none; }
   .sn-earn summary span { display: flex; align-items: center; gap: 7px; }
-  .sn-earn summary span::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  .sn-earn summary span::after { content: ''; display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle; background: currentColor; mask: url('/icons/lucide/chevron-down.svg') center / contain no-repeat; transition: transform .18s ease; }
+  .sn-earn[open] summary span::after { transform: rotate(180deg); }
 }
 .sn > a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sn > a[aria-current="page"], .sn summary.here, .sm[open] > summary { color: var(--ink); background: var(--hair); }
@@ -3641,6 +3640,6 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
 
 <div class="toasts" id="toast-container" popover="manual"></div>
 
-<script type="module" src="/front/main.js?cb=878a9a2d"></script>
+<script type="module" src="/front/main.js?cb=658adc72"></script>
 </body>
 </html>

@@ -282,7 +282,7 @@ button, select, input { font: inherit; color: inherit; letter-spacing: inherit; 
 /* the providers, folded under one line; a provider with no room is dimmed, its fee kept for what it would be */
 .lp-fold > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0 10px; cursor: pointer; list-style: none; font: 500 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
 .lp-fold > summary::-webkit-details-marker { display: none; }
-.lp-fold > summary > span:first-child::before { content: '▸ '; } .lp-fold[open] > summary > span:first-child::before { content: '▾ '; }
+.lp-fold > summary > span:first-child::before { content: ''; display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle; background: currentColor; mask: url('/icons/lucide/chevron-down.svg') center / contain no-repeat; transition: transform .18s ease; margin-right: 4px; } .lp-fold[open] > summary > span:first-child::before { transform: rotate(180deg); }
 .lp-fold > summary .who { letter-spacing: 0; text-transform: none; }
 .lp-tile.full { opacity: .55; }
 /* the Bridge section's look, as its other tabs (the front page's views) wear it: the grotesk for words; figures keep the mono they name */
@@ -330,7 +330,8 @@ header.top :is(.sm, .sn-earn) > summary::before, header.top :is(.sm, .sn-earn) >
 @container top (min-width: 900px) {
   .sn-earn summary svg { display: none; }
   .sn-earn summary span { display: flex; align-items: center; gap: 7px; }
-  .sn-earn summary span::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  .sn-earn summary span::after { content: ''; display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle; background: currentColor; mask: url('/icons/lucide/chevron-down.svg') center / contain no-repeat; transition: transform .18s ease; }
+  .sn-earn[open] summary span::after { transform: rotate(180deg); }
 }
 .sn > a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sn > a[aria-current="page"], .sn summary.here, .sm[open] > summary { color: var(--ink); background: var(--hair); }

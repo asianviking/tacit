@@ -57,7 +57,7 @@
 <link rel="preload" as="fetch" href="https://api.tacit.finance/assets/f0bbe868af10c6c67652a99709bf32048d1aa7194efe3e9a1ef1bde43f94762b/bid-intents?network=mainnet" crossorigin fetchpriority="low">
 <link rel="preload" as="fetch" href="https://api.tacit.finance/farm/program?network=mainnet" crossorigin fetchpriority="low">
 <!-- preload:begin -->
-<link rel="modulepreload" href="/trade/app.js?cb=8eae85eb">
+<link rel="modulepreload" href="/trade/app.js?cb=52d233af">
 <link rel="modulepreload" href="/vendor/tacit-deps.min.js" fetchpriority="high">
 <link rel="modulepreload" href="/eth-nodes.js">
 <link rel="modulepreload" href="/wallet-prompts.js">
@@ -197,7 +197,7 @@ button, select, input { font: inherit; color: inherit; letter-spacing: inherit; 
 .hints { margin-top: 10px; }
 .hints summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; font-size: 12px; color: var(--mute); padding: 4px 0; }
 .hints summary::-webkit-details-marker { display: none; }
-.hints summary::after { content: '▾'; font-size: 10px; transition: transform .15s; }
+.hints summary::after { content: ''; display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle; background: currentColor; mask: url('/icons/lucide/chevron-down.svg') center / contain no-repeat; transition: transform .18s ease; }
 .hints[open] summary::after { transform: rotate(180deg); }
 .hints summary b { color: var(--ink); font-weight: 500; }
 @media (hover: hover) { .hints summary:hover { color: var(--ink); } }
@@ -627,7 +627,8 @@ header.top :is(.sm, .sn-earn) > summary::before, header.top :is(.sm, .sn-earn) >
 @container top (min-width: 900px) {
   .sn-earn summary svg { display: none; }
   .sn-earn summary span { display: flex; align-items: center; gap: 7px; }
-  .sn-earn summary span::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  .sn-earn summary span::after { content: ''; display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle; background: currentColor; mask: url('/icons/lucide/chevron-down.svg') center / contain no-repeat; transition: transform .18s ease; }
+  .sn-earn[open] summary span::after { transform: rotate(180deg); }
 }
 .sn > a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sn > a[aria-current="page"], .sn summary.here, .sm[open] > summary { color: var(--ink); background: var(--hair); }
@@ -1105,6 +1106,6 @@ footer.sf nav a span { position: absolute; width: 1px; height: 1px; overflow: hi
   </nav>
   <!-- chrome:foot:end -->
 </div>
-<script type="module" src="/trade/app.js?cb=8eae85eb"></script>
+<script type="module" src="/trade/app.js?cb=52d233af"></script>
 </body>
 </html>

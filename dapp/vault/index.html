@@ -161,7 +161,7 @@ h1 .s-tac { display: contents; }
 .sel { position: relative; display: flex; align-items: center; background: var(--field); border: 1px solid var(--hair); border-radius: 14px; transition: border-color .15s; }
 .sel:focus-within { border-color: var(--ink); }
 .sel select { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; padding: 10px 36px 10px 14px; font-size: 14px; font-weight: 500; background: none; border: 0; outline: none; cursor: pointer; }
-.sel::after { content: '▾'; position: absolute; right: 14px; color: var(--mute); pointer-events: none; }
+.sel::after { content: ''; display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle; background: currentColor; mask: url('/icons/lucide/chevron-down.svg') center / contain no-repeat; transition: transform .18s ease; position: absolute; right: 14px; color: var(--mute); pointer-events: none; }
 .sel .tk { margin-left: 12px; width: 20px; height: 20px; }
 .bm-addr { padding: 10px 12px; background: var(--field); border: 1px dashed var(--hair-2); border-radius: 12px; font-size: 11.5px; letter-spacing: -.02em; }
 #btc-tk .seg + .empty, #btc-tk .seg + .hint { margin-top: 14px; }
@@ -414,7 +414,8 @@ header.top :is(.sm, .sn-earn) > summary::before, header.top :is(.sm, .sn-earn) >
 @container top (min-width: 900px) {
   .sn-earn summary svg { display: none; }
   .sn-earn summary span { display: flex; align-items: center; gap: 7px; }
-  .sn-earn summary span::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  .sn-earn summary span::after { content: ''; display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: middle; background: currentColor; mask: url('/icons/lucide/chevron-down.svg') center / contain no-repeat; transition: transform .18s ease; }
+  .sn-earn[open] summary span::after { transform: rotate(180deg); }
 }
 .sn > a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sn > a[aria-current="page"], .sn summary.here, .sm[open] > summary { color: var(--ink); background: var(--hair); }

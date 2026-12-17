@@ -5,6 +5,7 @@ for (const u of ["/weld/stats/read.js?cb=b98861d7","/tacit-chain-config.js?cb=74
 const WARM_MODULES = ["/confidential-pool-ux.js?cb=740782ad","/confidential-deployments.js","/confidential-deployments.generated.js","/json-rpc.js","/confidential-indexer.js","/confidential-pool.js","/confidential-tree-core.js","/evm-confidential.js","/bulletproofs.js","/bulletproofs-plus.js","/burn-deposit-bitcoin.js","/burn-deposit-provenance.js","/burn-deposit-assembler.js","/confidential-memo.js","/confidential-memo-probe.js","/confidential-memo-workers.js","/worker-count.js","/worker-start.js","/confidential-bridge-workers.js","/confidential-evm-log.js","/confidential-relay.js","/confidential-invoice.js","/confidential-recovery-guard.js","/confidential-router.js","/confidential-transfer.js","/confidential-route.js","/confidential-swap.js","/confidential-swap-coordinator.js","/confidential-lp.js","/confidential-cdp.js","/confidential-farm.js","/confidential-farm-program.js","/confidential-defi-actions.js","/confidential-stealth.js","/confidential-airdrop.js","/confidential-lock-scan.js","/confidential-bridge-mint.js","/bridge-burn-broadcast.js","/pool-snapshot.js","/confidential-tree-workers-shared.js","/confidential-tree-workers.js","/confidential-recovery.js","/bridge-mint-recovery.js","/confidential-bridge-walk.js","/point-multiples.js","/confidential-secret-store.js","/confidential-recovery-btc.js","/bitcoin-taproot-wallet.js","/cbtc-note-recovery.js"];
 // preload-intent:end
 import '/storage-fallback.js';
+import { HX_PLACE, cardField, placeLabel, TokenAmountInput } from '/front/token-amount-input.js?cb=6b10b497';
 import * as OWNNODE from '/own-node.js?cb=ed1de110';
 import { secp, keccak_256, sha256, hmac, bytesToHex, hexToBytes, concatBytes } from '/vendor/tacit-deps.min.js';
 import { isMeta as isStealthMeta, parseMeta as parseStealthMeta, moveMinimumWei, TAC_UNIT as STEALTH_UNIT } from '/stealth-withdraw.js?cb=ffeac526';
@@ -13404,7 +13405,6 @@ function hxSubOf(id, k) {
   if (HX.tab === 'borrow') return k === 'btc' ? 'locked for cUSD or cBTC' : k === 'cbtc' ? 'held, put up for cUSD' : 'in a vault, for TACD or TACE';
   return { ether: 'zapped in, one transaction', wtac: 'public ERC-20', eth: 'ETH, made private', tac: 'Tacit’s token' }[k] || '';
 }
-const HX_PLACE = { wallet: 'Wallet', private: 'Private', bitcoin: 'Bitcoin' };
 const hxPlaceOf = (tab, k) => (tab === 'borrow' ? (k === 'wtac' ? 'wallet' : k === 'cbtc' ? 'private' : 'bitcoin') : ['btc', 'tb', 'tacb', 'kb', 'ub', 'ut'].includes(k) || hxIsXb(k) ? 'bitcoin' : ['ether', 'wtac', 'wusdc', 'wusdt'].includes(k) || /^xw0x/.test(k) ? 'wallet' : 'private');
 function hxGroups(tab) {
   const list = tab === 'bridge' ? hxBrSources().map((k) => { const s = HX_SH[k]; return [k, s.u, s.ic, 6, s.name]; }) : tab === 'send' ? hxSendList() : tab === 'borrow' ? [['btc', 'BTC', 'btc', 8], ['cbtc', 'cBTC', 'cbtc', 8], HX_WTAC] : [HX_ETHER, HX_WTAC, HX_TETH, HX_TACOUT, ...hxSpxSrc()];
@@ -13450,7 +13450,6 @@ const HX_KIND = {
   private: { note: 'Held privately. Paid to a tacit1 address, nothing shows.', tip: 'Private: tETH, TAC, cUSD and cBTC in Tacit’s pool, and ETH, TAC, USDC and USDT held privately to pay anyone with' },
   bitcoin: { note: 'On Bitcoin. Sends finish in Pay.', tip: 'Bitcoin: TAC shielded in the pool, and BTC at your Bitcoin address' },
 };
-const HX_WALLET_MARK = new Raw('<svg class="pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h9.6a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H3.9a1.4 1.4 0 0 1-1.4-1.4V3.6a1.4 1.4 0 0 1 1.4-1.4h7.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.6" cy="9" r=".95" fill="currentColor"/></svg>');
 const hxChainMarks = () => {
   const names = DEVICE_CHAINS.map((c) => chainFull(c.chainId)).join(', ');
   return DEVICE_CHAINS.length > 1 ? html`<span class="cm" role="img" aria-label="${names}" title="${names}">${DEVICE_CHAINS.map((c) => html`<svg class="tk" aria-hidden="true"><use href="#${CHAIN_MARK[c.chainId] || 'c-eth'}"/></svg>`)}</span>` : names;
@@ -13487,7 +13486,7 @@ function hxPick(sel, opener, animate = false) {
   const rows = tabbed
     ? kinds.map((p) => html`<p class="pk-g kh" data-kind="${p}"${hide(p)}>${HX_PLACE[p]}</p><p class="pk-d" data-kind="${p}"${hide(p)}>${HX_KIND[p].note}</p>${placeRows(p)}`)
     : os.map((o, i) => { const g = groupOf(o); return html`${g && (i === 0 || g !== groupOf(os[i - 1])) ? html`<div class="pk-g${o.parentElement.dataset.place === 'private' ? ' priv' : ''}">${g}</div>` : ''}${row(o)}`; });
-  const kindBtn = (p) => html`<button type="button" role="radio" data-kind="${p}" aria-checked="${String(p === kind)}" tabindex="${p === kind ? 0 : -1}" title="${HX_KIND[p].tip}">${p === 'wallet' ? HX_WALLET_MARK : p === 'bitcoin' ? html`<svg class="tk" aria-hidden="true"><use href="#c-btc"/></svg>` : html`<span class="lock" aria-hidden="true"></span>`}${HX_PLACE[p]}</button>`;
+  const kindBtn = (p) => html`<button type="button" role="radio" data-kind="${p}" aria-checked="${String(p === kind)}" tabindex="${p === kind ? 0 : -1}" title="${HX_KIND[p].tip}">${placeLabel(html, p)}</button>`;
   box.innerHTML = html`<div class="pk-s" role="dialog" aria-modal="true" aria-label="${title}"><div class="pk-h"><b>${title}</b><button type="button" class="pk-x" aria-label="Close">×</button></div>${tabbed ? html`<div class="pk-kind" role="radiogroup" aria-label="Where it is held">${kinds.map(kindBtn)}</div>` : ''}<div class="pk-l">${rows}</div></div>`.s;
   panel.append(box);
   const id = sel.id, back = () => $(`[data-pk="${id}"]`)?.focus({ preventScroll: !!drawer });
@@ -15981,15 +15980,16 @@ function paintHx() {
     const at = groups.length > 1 ? groups.find(([, l]) => l.some(([x]) => x === cur))?.[0] : null;
     return html`<span class="coin" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${label}: ${u}${at ? `, ${at}` : ''}. Change" data-pk="${id}">${hxIco(ic, hxIcoCls(k0))}${u}<span class="car" aria-hidden="true">▾</span><select id="${id}" tabindex="-1" aria-hidden="true" inert>${groups.map(([g, l, p]) => html`<optgroup label="${g}" data-place="${p}">${l.map(opt)}</optgroup>`)}</select></span>`;
   };
-  const heldAt = (place) => html`<span class="where${place === 'private' ? ' priv' : ''}">${place === 'wallet' ? html`<svg class="pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h9.6a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H3.9a1.4 1.4 0 0 1-1.4-1.4V3.6a1.4 1.4 0 0 1 1.4-1.4h7.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.6" cy="9" r=".95" fill="currentColor"/></svg>` : place === 'bitcoin' ? html`<svg class="tk xs" aria-hidden="true"><use href="#c-btc"/></svg>` : ''}${HX_PLACE[place]}</span>`;
-  const field = (lbl, where, main, side = '', ff = true, priv = false, more = '') => html`<div class="f${priv ? ' priv' : ''}"><div class="fh"><span>${lbl}</span>${where}</div><div class="fm">${main}${side}</div>${ff ? html`<div class="ff"><span class="num"${ff === 'bal' ? '' : html` id="hx-sub"`}></span><span id="hx-bal"></span></div>` : ''}${more}</div>`;
   const mid = (flip) => html`<div class="mid">${flip ? html`<button type="button" class="flip" id="hx-flip" aria-label="${flip}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v17m0 0-4-4m4 4 4-4M16 21V4m0 0-4 4m4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
     : html`<span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}</div>`;
-  const amt = (label) => html`<input class="amt" id="hx-amt" inputmode="decimal" placeholder="0" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" spellcheck="false" aria-label="${label}" value="${HX.amt}">`;
-  const out = (unit = '') => html`<output class="big ph num" id="hx-out" for="hx-amt">0</output>${unit ? html`<span class="unit">${unit}</span>` : ''}`;
-  const rowsOf = (label, many, inner, fold = '') => html`<div class="rows" id="hx-dest" role="${many ? 'radiogroup' : 'group'}" aria-label="${label}"><div class="rows-h"><span>${label}</span></div>${inner}${fold}</div>`;
-  const button = (label, line = '') => html`<div class="act"><button class="go" type="button" id="hx-go">${label}</button><p class="q" id="hx-q" aria-live="polite">${line}</p><button class="cp" type="button" id="hx-copy" title="Copy link" aria-label="Copy link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`;
   const m = HX.tab, md = HX.mode;
+  const amountField = (key, label, inputLabel, { groups = hxGroups(m), pickerLabel = label, ...options } = {}) => {
+    const token = coin(m === 'send' ? 'hx-sa' : 'hx-from', pickerLabel, groups, key);
+    return TokenAmountInput(html, { label, place: hxPlaceOf(m, key), inputLabel, token, amount: HX.amt, ...options });
+  };
+  const out = (unit = '') => html`<output class="big ph num" id="hx-out" for="hx-amt">0</output>${unit ? html`<span class="unit">${unit}</span>` : ''}`;
+  const positions = (id) => html`<div class="hx-pos" id="${id}" hidden><div class="rows-h"><span>Yours</span></div><div id="${id}-l"></div><p class="q" id="${id}-s" aria-live="polite"></p></div>`;
+  const button = (label, line = '') => html`<div class="act"><button class="go" type="button" id="hx-go">${label}</button><p class="q" id="hx-q" aria-live="polite">${line}</p><button class="cp" type="button" id="hx-copy" title="Copy link" aria-label="Copy link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`;
   const go0 = hxHandoff(md, null)?.go || {
     private: 'Shield ETH', earn: 'Farm with ETH', borrow: HX.bsrc === 'tac' ? `Borrow ${HX.bm === 'tace' ? 'TACE' : 'TACD'}` : HX.bsrc === 'cbtc' ? (S.key ? 'Borrow cUSD' : 'Open your Tacit wallet to borrow') : HX.bm === 'cbtc' ? 'Lock BTC for cBTC' : 'Lock BTC and borrow',
     btc: hxBrGo(),
@@ -16011,13 +16011,14 @@ function paintHx() {
     const viaK = HX.via && !SPXP ? hxViaKey() : null, all = hxGroups('bridge');
     const groups = viaK === 'shield' ? [...all.filter(([, , p]) => p === 'bitcoin'), ['Wallet', HX_VIA_WALLET.filter((k) => HX_SH[k]).map((k) => [k, HX_SH[k].u, HX_SH[k].ic, 6, HX_SH[k].name]), 'wallet']]
       : viaK === 'withdraw' ? all.filter(([, , p]) => p === 'private') : all;
-    const place = hxPlaceOf('bridge', HX.sf), to = hxBrTo(HX.sf), w = HX_WAY[`${HX.sf}>${HX.sd}`], fixed = hxMoveFixed();
+    const to = hxBrTo(HX.sf), w = HX_WAY[`${HX.sf}>${HX.sd}`], fixed = hxMoveFixed();
     const pub = w.u === 'tETH' ? ['ETH', 'eth'] : [w.u, w.ic];
     const toCoin = viaK === 'withdraw' ? coin('hx-to', 'To', [['Bitcoin', [['btc', w.u, w.ic, 6, `${w.u}, on Bitcoin`]], 'bitcoin'], ['Wallet', [['wallet', pub[0], pub[1], 6, `${pub[0]}, to your wallet`]], 'wallet']], 'btc') : html`<span class="coin one">${hxIco(w.ic)}${w.u}</span>`;
     const step = (t, i) => { const c = /^(.+?) ((?:on|for|to) (Bitcoin|Ethereum))$/.exec(t); return html`<li style="--i:${i}"><span class="dot" aria-hidden="true"></span>${c ? html`${c[1]} <span class="sr">${c[2]}</span><svg class="tk" aria-hidden="true"><use href="#c-${c[3] === 'Bitcoin' ? 'btc' : 'eth'}"/></svg>` : t}</li>`; };
-    body = html`${field('From', heldAt(place), fixed ? html`<span class="say">whole notes, picked below</span>` : amt(`${HX_SH[HX.sf].u} to bridge`), coin('hx-from', 'Bridge from', groups, HX.sf), fixed ? 'bal' : true, place === 'private')}
+    body = html`${amountField(HX.sf, 'From', `${HX_SH[HX.sf].u} to bridge`,
+      { groups, pickerLabel: 'Bridge from', message: fixed && 'whole notes, picked below', balanceOnly: fixed })}
       ${mid('Bridge it the other way')}
-      ${field('To', heldAt(to), out(), toCoin, false, to === 'private')}
+      ${cardField(html, { label: 'To', place: to, main: out(), side: toCoin })}
       <ol class="hx-brs${to === 'bitcoin' ? ' out' : ''}" aria-label="Steps">${hxBrSteps(HX.sf).map(step)}</ol>
       ${tail}
       <p class="q" id="hx-ss-at" hidden></p>
@@ -16025,60 +16026,59 @@ function paintHx() {
       <div class="hx-pos" id="hx-brm" hidden></div>
       <p class="q" id="hx-brl"></p>`;
   } else if (m === 'earn') {
-    const groups = hxGroups('earn'), place = hxPlaceOf('earn', HX.from);
     const lpSw = HX.from === 'ether' ? html`<div class="hx-mode hx-sr" role="radiogroup" aria-label="Farm it, or keep it as LP">${[[false, 'Farm'], [true, 'LP only']].map(([k, t]) => html`<button type="button" role="radio" aria-checked="${String(HX.lp === k)}" data-hxlp="${k ? '1' : '0'}">${t}</button>`)}</div>` : '';
-    body = html`${lpSw}${field('You put in', heldAt(place), amt(`${hxAsset(HX.from)[1]} to farm`), coin('hx-from', 'You put in', groups, HX.from), true, place === 'private')}
-      ${HX.lp && HX.from === 'ether' ? '' : html`${mid()}${field('You earn', '', out('a day'), coin('hx-to', 'You earn', [['', [['tac', 'TAC', 'tac']], '']], 'tac'), false, false, html`<div class="ff"><span class="num" id="hx-out-usd"></span></div>`)}`}${tail}
+    body = html`${lpSw}${amountField(HX.from, 'You put in', `${hxAsset(HX.from)[1]} to farm`)}
+      ${HX.lp && HX.from === 'ether' ? '' : html`${mid()}${cardField(html, { label: 'You earn', main: out('a day'), side: coin('hx-to', 'You earn', [['', [['tac', 'TAC', 'tac']], '']], 'tac'), footer: html`<div class="ff"><span class="num" id="hx-out-usd"></span></div>` })}`}${tail}
       <p class="q" id="hx-zs-at" hidden></p>
       <p class="q" id="hx-lpl"><a href="/fast/#provide">Hold private TAC? Earn the fee on fast bridges: provide liquidity →</a></p>
-      <div class="hx-pos" id="hx-pos" hidden><div class="rows-h"><span>Yours</span></div><div id="hx-pos-l"></div><p class="q" id="hx-pos-s" aria-live="polite"></p></div>`;
+      ${positions('hx-pos')}`;
   } else if (m === 'borrow' && HX.va) {
-    body = html`<div class="hx-bw" id="hx-va"></div><div class="hx-pos" id="hx-bwl" hidden><div class="rows-h"><span>Yours</span></div><div id="hx-bwl-l"></div><p class="q" id="hx-bwl-s" aria-live="polite"></p></div>`;
+    body = html`<div class="hx-bw" id="hx-va"></div>`;
   } else if (m === 'borrow' && hxRdOn()) {
-    body = html`<div class="hx-bw" id="hx-rd"></div><div class="hx-pos" id="hx-bwl" hidden><div class="rows-h"><span>Yours</span></div><div id="hx-bwl-l"></div><p class="q" id="hx-bwl-s" aria-live="polite"></p></div>`;
+    body = html`<div class="hx-bw" id="hx-rd"></div>`;
   } else if (m === 'borrow' && HX.bsrc === 'btc' && (HX.bwKey = S.key?.pubHex || '', HX.bwFace = (S.key && hxBwLoad(), hxBwMode())) === 'track') {
-    body = html`<div class="hx-bw" id="hx-bw"></div><div class="hx-pos" id="hx-bwl" hidden><div class="rows-h"><span>Yours</span></div><div id="hx-bwl-l"></div><p class="q" id="hx-bwl-s" aria-live="polite"></p></div>`;
+    body = html`<div class="hx-bw" id="hx-bw"></div>`;
   } else if (m === 'borrow') {
-    const tacSide = HX.bsrc === 'tac', heldSide = HX.bsrc === 'cbtc', groups = hxGroups('borrow');
-    const ways = tacSide ? [['tacd', 'Borrow TACD', 'a dollar', 'tacd', 'TACD', 'to your wallet'], ['tace', 'Borrow TACE', 'worth one ETH', 'tace', 'TACE', 'to your wallet']]
-      : [['cusd', 'Borrow cUSD', 'a private dollar', 'cusd', 'cUSD', 'private'], ['cbtc', 'Mint cBTC only', 'private BTC, free', 'cbtc', 'cBTC', 'private']];
-    const way = ([k, t, p, ic, u, where]) => { const on = HX.bm === k; return html`<button type="button" role="radio" class="c" aria-checked="${String(on)}" data-hxd="${k}" tabindex="${on ? 0 : -1}"><svg class="tk" aria-hidden="true"><use href="#tk-${ic}"/></svg><span class="rt"><b>${t}</b><small>${hxNb(p)}</small></span><span class="ra"><span>${on ? html`<output class="ph" id="hx-out" for="hx-amt">0</output>` : ''} ${u}</span><small>${where}</small></span><span class="rd" aria-hidden="true"></span></button>`; };
-    const ratioRow = ([k, t, p]) => { const on = HX.bwr === k; return html`<button type="button" role="radio" class="c" aria-checked="${String(on)}" data-hxd="${k}" tabindex="${on ? 0 : -1}"><svg class="tk" aria-hidden="true"><use href="#tk-cusd"/></svg><span class="rt"><b>${t}</b><small>${p}</small></span><span class="ra"><span>${on ? html`<output class="ph" id="hx-out" for="hx-amt">0</output>` : ''} cUSD</span><small>private</small></span><span class="rd" aria-hidden="true"></span></button>`; };
-    body = heldSide ? html`${field('You put up', heldAt('private'), amt('cBTC to put up'), coin('hx-from', 'You put up', groups, 'cbtc'), true, true)}
-      ${mid()}
-      ${rowsOf('You borrow', true, HX_BWR.map(ratioRow))}${tail}
-      <p class="q" id="hx-bw-s" aria-live="polite"></p><div class="hx-pos" id="hx-bwl" hidden><div class="rows-h"><span>Yours</span></div><div id="hx-bwl-l"></div><p class="q" id="hx-bwl-s" aria-live="polite"></p></div>`
-    : tacSide ? html`${field('You deposit', heldAt('wallet'), amt('TAC to deposit'), coin('hx-from', 'You deposit', groups, 'wtac'))}
-      ${mid()}
-      ${rowsOf('You borrow', true, ways.map(way))}${tail}
-      <p class="q" id="hx-vs" aria-live="polite"></p>
-      <p class="q"><a href="/vault/#pools">Where TACD and TACE trade →</a></p><div class="hx-pos" id="hx-bwl" hidden><div class="rows-h"><span>Yours</span></div><div id="hx-bwl-l"></div><p class="q" id="hx-bwl-s" aria-live="polite"></p></div>`
-      : html`${field('You lock', heldAt('bitcoin'), amt('BTC to lock'), coin('hx-from', 'You lock', groups, 'btc'))}
-      ${mid()}
-      ${rowsOf('You get', true, ways.map(way))}${tail}
-      ${S.key ? html`<p class="hx-bw-f" id="hx-bw-hold" hidden></p><p class="q" id="hx-bw-s" aria-live="polite"></p>${HX.bwMore && LOCK.state?.rec ? html`<p class="hx-bw-f"><button class="link" type="button" id="hx-bw-back">Back to your lock</button></p>` : ''}` : ''}<div class="hx-pos" id="hx-bwl" hidden><div class="rows-h"><span>Yours</span></div><div id="hx-bwl-l"></div><p class="q" id="hx-bwl-s" aria-live="polite"></p></div>`;
+    const tacSide = HX.bsrc === 'tac', heldSide = HX.bsrc === 'cbtc';
+    const ways = heldSide ? HX_BWR : tacSide ? [['tacd', 'Borrow TACD', 'a dollar'], ['tace', 'Borrow TACE', 'worth one ETH']]
+      : [['cusd', 'Borrow cUSD', 'a private dollar'], ['cbtc', 'Mint cBTC only', 'private BTC, free']];
+    const choices = ways.map(([k, title, note]) => {
+      const on = (heldSide ? HX.bwr : HX.bm) === k;
+      const asset = ASSETS[heldSide ? 'cusd' : k];
+      return html`<button type="button" role="radio" class="c" aria-checked="${String(on)}" data-hxd="${k}" tabindex="${on ? 0 : -1}"><svg class="tk" aria-hidden="true"><use href="#tk-${asset.icon}"/></svg><span class="rt"><b>${title}</b><small>${hxNb(note)}</small></span><span class="ra"><span>${on ? html`<output class="ph" id="hx-out" for="hx-amt">0</output>` : ''} ${asset.name}</span><small>${tacSide ? 'to your wallet' : 'private'}</small></span><span class="rd" aria-hidden="true"></span></button>`;
+    });
+    const heading = heldSide || tacSide ? 'You borrow' : 'You get';
+    const [from, label, inputLabel] = heldSide ? ['cbtc', 'You put up', 'cBTC to put up']
+      : tacSide ? ['wtac', 'You deposit', 'TAC to deposit'] : ['btc', 'You lock', 'BTC to lock'];
+    const status = heldSide ? html`<p class="q" id="hx-bw-s" aria-live="polite"></p>`
+      : tacSide ? html`<p class="q" id="hx-vs" aria-live="polite"></p><p class="q"><a href="/vault/#pools">Where TACD and TACE trade →</a></p>`
+      : S.key ? html`<p class="hx-bw-f" id="hx-bw-hold" hidden></p><p class="q" id="hx-bw-s" aria-live="polite"></p>${HX.bwMore && LOCK.state?.rec ? html`<p class="hx-bw-f"><button class="link" type="button" id="hx-bw-back">Back to your lock</button></p>` : ''}` : '';
+    body = html`${amountField(from, label, inputLabel)}
+      ${mid()}<div class="rows" id="hx-dest" role="radiogroup" aria-label="${heading}"><div class="rows-h"><span>${heading}</span></div>${choices}</div>${tail}${status}`;
   } else {
-    const [, unit] = hxSendOf(), btcPay = HX.send === 'btc', groups = hxGroups('send'), place = hxPlaceOf('send', HX.send);
-    const what = (lbl, label) => field(lbl, heldAt(place), hxIsLp() && lbl === 'You send' ? html`<span class="say">a quarter, half or all of it</span>` : amt(`${unit} ${lbl === 'You ask for' ? 'to ask for' : 'to send'}`), coin('hx-sa', label, groups, HX.send), true, place === 'private',
-      hxIsLp() && lbl === 'You send' ? html`<div class="hx-mode" role="radiogroup" aria-label="How much">${[['q', 'A quarter'], ['h', 'Half'], ['all', 'All']].map(([k, t]) => html`<button type="button" role="radio" aria-checked="${String(hxLpPart() === k)}" data-hxlpp="${k}">${t}</button>`)}</div>` : '');
+    const [, unit] = hxSendOf(), btcPay = HX.send === 'btc', lp = !HX.ask && hxIsLp();
+    const action = HX.ask ? 'ask for' : 'send';
+    const what = amountField(HX.send, `You ${action}`, `${unit} to ${action}`, {
+      pickerLabel: `Asset to ${action}`, message: lp && 'a quarter, half or all of it',
+      extra: lp && html`<div class="hx-mode" role="radiogroup" aria-label="How much">${[['q', 'A quarter'], ['h', 'Half'], ['all', 'All']].map(([k, t]) => html`<button type="button" role="radio" aria-checked="${String(hxLpPart() === k)}" data-hxlpp="${k}">${t}</button>`)}</div>`,
+    });
     HX.askFor = S.key?.tacit || '';
     const sw = hxSendWallet() && !HX.ask ? '' : html`<div class="hx-mode hx-sr" role="radiogroup" aria-label="Send or request">${[['hx-pay', 'Send', !HX.ask], ['hx-ask', 'Request', !!HX.ask]].map(([i, t, on]) => html`<button type="button" role="radio" id="${i}" aria-checked="${String(on)}">${t}</button>`)}</div>`;
-    body = HX.ask ? html`${sw}${what('You ask for', 'Asset to ask for')}
-      ${mid()}
-      ${field('Paid to', html`<span class="where">your tacit1 address</span>`, html`<span class="say">${HX.askFor ? viewAddr(HX.askFor, 12) : 'tacit1…'}</span>`, '', false)}
+    const fields = html`${sw}${what}${mid()}`;
+    body = HX.ask ? html`${fields}
+      ${cardField(html, { label: 'Paid to', where: 'your tacit1 address', main: html`<span class="say">${HX.askFor ? viewAddr(HX.askFor, 12) : 'tacit1…'}</span>` })}
       ${chainRow}<dl class="rcpt" id="hx-receipt">${hxAskSays().map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
       <div class="hx-qr" id="hx-qr" hidden></div>
       <div class="hx-have" id="hx-have" hidden></div>
       ${button(HX.askFor ? (hxCanShare() ? 'Share payment link' : 'Copy payment link') : 'Sign in to make the link')}`
-    : html`${sw}${what('You send', 'Asset to send')}
-      ${mid()}
-      ${field('To', html`<span class="where">${btcPay ? 'anyone with a Bitcoin address' : hxBtcX(HX.send) ? 'anyone with a tacit1 address' : 'anyone, on either chain'}</span>`, html`<input class="addr" id="hx-rcpt" placeholder="${btcPay ? 'tacit1…, sp1… or bc1…' : HX.send === 'tacb' || hxBtcX(HX.send) ? 'tacit1… or name.wei' : hxSendWallet() ? '0x…, tacit1… or a name' : 'tacit1…, name.wei or 0x…'}" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Recipient" value="${HX.rcpt}">`, '', false, false, html`<label class="hx-stealth" id="hx-stealth-l"${HX.send === 'ctac' && chainStealthExits() ? '' : html` hidden`}><input type="checkbox" id="hx-stealth"${HX.stealth ? html` checked` : ''}> Withdraw to a one-time address (ERC-5564). The amount and time stay public.</label><label class="hx-stealth" id="hx-pq-l"${HX.send === 'ctac' && chainPqExits() ? '' : html` hidden`}><input type="checkbox" id="hx-pq"${HX.stealthPq ? html` checked` : ''}${chainPqExits() ? '' : html` disabled`}> Use a post-quantum one-time address (ERC-8441 scheme 3).</label><p class="hx-rc" id="hx-stealth-note"${hxStealthOn() ? '' : html` hidden`}>${HX_STEALTH_NOTE} <a href="#private-receive">Private receive</a> is where a recipient finds and moves it.</p><div class="hx-rc" id="hx-rc" aria-live="polite" hidden></div><div class="hx-recent" id="hx-recent" hidden></div><p class="hx-way" id="hx-way" hidden></p>`)}
+    : html`${fields}
+      ${cardField(html, { label: 'To', where: btcPay ? 'anyone with a Bitcoin address' : hxBtcX(HX.send) ? 'anyone with a tacit1 address' : 'anyone, on either chain', main: html`<input class="addr" id="hx-rcpt" placeholder="${btcPay ? 'tacit1…, sp1… or bc1…' : HX.send === 'tacb' || hxBtcX(HX.send) ? 'tacit1… or name.wei' : hxSendWallet() ? '0x…, tacit1… or a name' : 'tacit1…, name.wei or 0x…'}" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Recipient" value="${HX.rcpt}">`, footer: html`<label class="hx-stealth" id="hx-stealth-l"${HX.send === 'ctac' && chainStealthExits() ? '' : html` hidden`}><input type="checkbox" id="hx-stealth"${HX.stealth ? html` checked` : ''}> Withdraw to a one-time address (ERC-5564). The amount and time stay public.</label><label class="hx-stealth" id="hx-pq-l"${HX.send === 'ctac' && chainPqExits() ? '' : html` hidden`}><input type="checkbox" id="hx-pq"${HX.stealthPq ? html` checked` : ''}${chainPqExits() ? '' : html` disabled`}> Use a post-quantum one-time address (ERC-8441 scheme 3).</label><p class="hx-rc" id="hx-stealth-note"${hxStealthOn() ? '' : html` hidden`}>${HX_STEALTH_NOTE} <a href="#private-receive">Private receive</a> is where a recipient finds and moves it.</p><div class="hx-rc" id="hx-rc" aria-live="polite" hidden></div><div class="hx-recent" id="hx-recent" hidden></div><p class="hx-way" id="hx-way" hidden></p>` })}
       ${chainRow}<dl class="rcpt" id="hx-receipt" hidden></dl>
       <div class="hx-have" id="hx-have" hidden></div>
       ${button(hxSendLabel())}
-      <p class="q" id="hx-ss-at" hidden></p>
-      `;
+      <p class="q" id="hx-ss-at" hidden></p>`;
   }
+  if (m === 'borrow') body = html`${body}${positions('hx-bwl')}`;
   mount(el, html`${head}<div class="hx-b swc" id="hx-panel" role="tabpanel" aria-labelledby="hx-tab-${hk === 'more' ? HX.tab : tk}">${more}<p class="hx-lead" id="hx-lead"></p>${body}</div>`);
   hxWhereSync(); hxLeadPaint();
   if (m === 'borrow' && HX.bsrc === 'btc') hxBwHold();
